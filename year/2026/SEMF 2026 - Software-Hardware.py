@@ -1,74 +1,85 @@
 #!/usr/bin/env python3
-"""Draws the relative software/hardware stack next to this file: .svg, plus .pdf and .png if inkscape is there.
+"""Draws the relative software/hardware layers next to this file: .svg, plus .pdf and .png if Chrome is there.
 
 Every layer is software to the layer below it, and hardware to the layer above it.
 """
-import shutil, subprocess
+import base64, math, shutil, subprocess, sys, tempfile
 from html import escape
 from pathlib import Path
 
-# top to bottom: (name, description). A name used twice gets the self-reference loop.
-LAYERS = [
-    ("Minecraft", "a program running on the redstone computer"),
-    ("Redstone computer", "a machine built out of blocks"),
-    ("Minecraft", "a program running on the operating system"),
-    ("Operating system", "a program running on the processor"),
-    ("Processor", "a machine built out of transistors"),
-    ("Transistors", "a machine built out of matter"),
-]
-LOOP_TEXT = "Minecraft in Minecraft"
-SOFT, HARD = "#2563eb", "#c2410c"       # software, hardware
+HERE = Path(__file__).resolve()
+
+# top to bottom. A name used twice gets the self-reference arc.
+LAYERS = ["Minecraft", "Minecraft", "a deeper layer"]
+ARC_TEXT = "Minecraft running Minecraft"
+SOFTWARE = ("software", "dependent variables")
+HARDWARE = ("hardware", "independent variables")
+
+BACKGROUND, INK, LINE, DIM = "#ffffff", "#1c2127", "#abb3bf", "#5f6b7c"
+AMBER, BLUE = "#f0b429", "#2d72d2"
 
 # all in millimetres
-WIDTH, MARGIN = 210, 10                 # A4 is 210 wide
-BAR, GAP = 25, 2.5                      # layer height, space between layers
-LEFT = 34                               # room for the loop
-ENDS = 15                               # room for the dots above and below
-FONT = "Liberation Sans, Arial, Helvetica, sans-serif"
+WIDTH = 210                             # A4
+STEP, ENDS = 48, 36                     # between layers, and the fading ends
+X = WIDTH / 2                           # the line
+R, STROKE, BULGE = 2.4, 1, 13           # ring size, line thickness, how far the arc goes out
 
-x0, x1 = MARGIN + LEFT, WIDTH - MARGIN
-height = 2 * ENDS + len(LAYERS) * (BAR + GAP) - GAP
-top = [ENDS + i * (BAR + GAP) for i in range(len(LAYERS))]
+# the website's font, embedded so the .svg looks the same everywhere
+FONT = next((f for p in HERE.parents if (f := p / "orbitmines.com/orbitmines.com/public/fonts/JetBrainsMono-Regular.ttf").exists()), None)
+face = ""
+if FONT:
+    face = ("@font-face{font-family:'JetBrainsMono';src:url(data:font/ttf;base64,"
+            + base64.b64encode(FONT.read_bytes()).decode() + ") format('truetype')}")
+else: print("warning: JetBrains Mono not found, using a standard monospace font", file=sys.stderr)
+
+ys = [ENDS + i * STEP for i in range(len(LAYERS))]
+height = 2 * ENDS + STEP * (len(LAYERS) - 1)
 
 def text(x, y, s, size, fill, more=""):
-    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" {more}>{escape(s)}</text>'
+    return f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}" fill="{fill}" {more}>{escape(s)}</text>'
+def role(y, pair, color, opacity=1):    # what the layer is, seen from this side
+    return (f'<g opacity="{opacity}">' + text(X + 9, y, pair[0], 5.4, color)
+            + text(X + 9, y + 5.2, pair[1], 3.5, DIM, 'font-style="italic"') + '</g>')
 
 out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}mm" height="{height}mm" viewBox="0 0 {WIDTH} {height}">
-<defs>
-<linearGradient id="layer" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="{HARD}" stop-opacity=".26"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="{SOFT}" stop-opacity=".26"/>
-</linearGradient>
-</defs>
-<rect width="100%" height="100%" fill="#fff"/>
-<g font-family="{FONT}">''']
+<defs><style>{face} text{{font-family:'JetBrainsMono','JetBrains Mono',monospace}}</style>
+<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{height}">
+<stop offset="{5 / height}" stop-color="{LINE}" stop-opacity="0"/><stop offset="{ENDS / height}" stop-color="{LINE}"/>
+<stop offset="{1 - ENDS / height}" stop-color="{LINE}"/><stop offset="{1 - 5 / height}" stop-color="{LINE}" stop-opacity="0"/>
+</linearGradient></defs>
+<rect width="100%" height="100%" fill="{BACKGROUND}"/>
+<rect x="{X - STROKE / 2}" y="0" width="{STROKE}" height="{height}" fill="url(#fade)"/>''']
 
-for (name, about), y in zip(LAYERS, top):
-    again = [n for n, _ in LAYERS].count(name) > 1
-    out += [f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="{BAR}" rx="2" fill="url(#layer)" stroke="#111" stroke-width="{.9 if again else .3}"/>',
-            text(x0 + 7, y + BAR / 2 + .6, name, 7.5, "#111", 'font-weight="bold"'),
-            text(x0 + 7, y + BAR / 2 + 6.6, about, 3.9, "#475569"),
-            text(x1 - 5, y + 6.2, "hardware to the layer above ↑", 3.9, HARD, 'text-anchor="end"'),
-            text(x1 - 5, y + BAR - 3.6, "software to the layer below ↓", 3.9, SOFT, 'text-anchor="end"')]
+for i, name in enumerate(LAYERS):       # arcs, under the rings
+    if name in LAYERS[i + 1:]:
+        a, b = ys[i], ys[LAYERS.index(name, i + 1)]
+        half = (b - a) / 2
+        radius = (half ** 2 + BULGE ** 2) / (2 * BULGE)
+        out += [f'<path d="M{X} {a} A{radius:.2f} {radius:.2f} 0 0 0 {X} {b}" fill="none" stroke="{AMBER}" stroke-width="{STROKE}"/>',
+                text(X - BULGE - 5, (a + b) / 2 + 1.2, ARC_TEXT, 3.8, DIM, 'font-style="italic" text-anchor="end"')]
 
-# the stack goes on in both directions
-mid = (x0 + x1) / 2
-for y in (ENDS / 2, height - ENDS / 2):
-    out += [f'<circle cx="{mid}" cy="{y + d}" r=".8" fill="#94a3b8"/>' for d in (-3.2, 0, 3.2)]
+for i, (name, y) in enumerate(zip(LAYERS, ys)):
+    again = LAYERS.count(name) > 1
+    out += [f'<circle cx="{X}" cy="{y}" r="{R}" fill="{BACKGROUND}" stroke="{AMBER if again else LINE}" stroke-width="{STROKE}"/>',
+            text(X - 9, y + 2.4, name, 7.4 if again else 5.4, INK if again else DIM, 'text-anchor="end"'),
+            role(y - 11, HARDWARE, INK, .4 if i == 0 else 1),
+            role(y + 9.5, SOFTWARE, BLUE, .4 if i == len(LAYERS) - 1 else 1)]
+out.append("</svg>")
 
-# self-reference: from a layer up to the next one with the same name
-for i, (name, _) in enumerate(LAYERS):
-    later = [j for j in range(i + 1, len(LAYERS)) if LAYERS[j][0] == name]
-    if not later: continue
-    a, b, x, r = top[later[0]] + BAR / 2, top[i] + BAR / 2, MARGIN + 12, 6
-    out += [f'<path d="M{x0} {a} H{x + r} Q{x} {a} {x} {a - r} V{b + r} Q{x} {b} {x + r} {b} H{x0 - 3}" fill="none" stroke="#111" stroke-width=".9"/>',
-            f'<path d="M{x0 - .6} {b} l-4.4 -2.4 v4.8 z" fill="#111"/>',
-            text(0, 0, LOOP_TEXT, 4.6, "#111", f'font-weight="bold" text-anchor="middle" transform="translate({x - 3.5} {(a + b) / 2}) rotate(-90)"')]
-
-out += ["</g>", "</svg>"]
-svg = Path(__file__).with_suffix(".svg")
+svg = HERE.with_suffix(".svg")
 svg.write_text("\n".join(out) + "\n")
 print(f"-> {svg.name} ({WIDTH} x {height} mm)")
-if shutil.which("inkscape"):
-    for kind in ("pdf", "png"):
-        subprocess.run(["inkscape", str(svg), "-d", "300", "-o", str(svg.with_suffix("." + kind))], check=True, capture_output=True)
-        print(f"-> {svg.with_suffix('.' + kind).name}")
+
+chrome = next(filter(None, map(shutil.which, ("google-chrome", "chromium", "chromium-browser"))), None)
+if chrome:
+    with tempfile.TemporaryDirectory() as tmp:
+        page = Path(tmp) / "page.html"
+        page.write_text(f"<meta charset=utf-8><style>@page{{size:{WIDTH}mm {height}mm;margin:0}}html,body{{margin:0;overflow:hidden}}"
+                        f"svg{{display:block}}</style>{svg.read_text()}")
+        px = [math.floor(v / 25.4 * 96) for v in (WIDTH, height)]
+        base = [chrome, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp}/profile"]
+        for kind, args in (("pdf", ["--no-pdf-header-footer", "--print-to-pdf="]),
+                           ("png", [f"--window-size={px[0]},{px[1]}", "--force-device-scale-factor=3", "--screenshot="])):
+            target = svg.with_suffix("." + kind)
+            subprocess.run([*base, *args[:-1], args[-1] + str(target), page.as_uri()], check=True, capture_output=True, timeout=60)
+            print(f"-> {target.name}")
