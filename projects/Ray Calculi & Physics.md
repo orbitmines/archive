@@ -1,5 +1,5 @@
 
-
+- Energy as a pressure/frequency, which is why high energy is more penetrating?
 
 ---
 
