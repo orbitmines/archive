@@ -19,13 +19,10 @@ Spin could mean:
 
 A photon is emitted whenever the internal creation/annihilation topology of a charged particle is forced to change in time.
 
-Expansion ; cloud at the edge.assumption of cant process time on infinite space.
-
 Tractor beam, specific magnetic pulsing/flipping?
 
 A perfect magnet would be maximally resistant to gravity in this setting 🤔
 
-Space not interacted with expands?
 
 Magnet, gravity produced on North side 
 Slight gravity on the sides, pulling in the gravity from North, making it go south. Strong sink south?
