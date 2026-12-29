@@ -18,7 +18,7 @@ COLORS = ["#2563eb", "#c2410c", "#0f766e", "#7c3aed", "#be185d",
           "#a16207", "#15803d", "#475569", "#b91c1c", "#0e7490"]
 ASPECT = 1.5        # wider than tall
 GAP = (16, 9)       # space around words
-LINES = True        # faint lines for the ~ links
+LINES = False       # faint lines for the ~ links
 FONT = "Liberation Sans, Arial, Helvetica, sans-serif"
 
 # --- read the list
@@ -66,20 +66,20 @@ D = np.where(same, np.minimum(D, 1.6), D)
 np.fill_diagonal(D, 0)
 
 # --- layout: stress minimisation, then squeeze together without overlaps
-def smacof(X, W, steps):
-    V = -W.copy(); np.fill_diagonal(V, 0); np.fill_diagonal(V, -V.sum(1))
-    Vi = np.linalg.pinv(V)
+def dist(X):
+    x, y = X.T
+    return np.hypot(x[:, None] - x, y[:, None] - y)
+W = 1 / np.maximum(D, 1) ** 2; np.fill_diagonal(W, 0)
+Vi, WD = np.linalg.pinv(np.diag(W.sum(1)) - W), W * D
+def smacof(X, steps=150):
     for _ in range(steps):
-        d = np.linalg.norm(X[:, None] - X[None], axis=2)
-        B = -W * D / np.maximum(d, 1e-9); np.fill_diagonal(B, 0)
+        B = -WD / np.maximum(dist(X), 1e-9); np.fill_diagonal(B, 0)
         np.fill_diagonal(B, -B.sum(1))
         X = Vi @ (B @ X)
     return X
-W = 1 / np.maximum(D, 1) ** 2; np.fill_diagonal(W, 0)
 rng = np.random.default_rng(1)
-def stress(X):
-    return (W * (np.linalg.norm(X[:, None] - X[None], axis=2) - D) ** 2).sum()
-X = min((smacof(rng.normal(size=(N, 2)) * 4, W, 200) for _ in range(12)), key=stress)
+def stress(X): return (W * (dist(X) - D) ** 2).sum()
+X = min((smacof(rng.normal(size=(N, 2)) * 4) for _ in range(12)), key=stress)
 X -= X.mean(0)
 X = X @ np.linalg.svd(X, full_matrices=False)[2].T      # longest side horizontal
 
@@ -96,17 +96,21 @@ half = np.c_[[width(w[0], w[1]) for w in words], size * .95] / 2
 P = X * [170 * ASPECT, 170]
 need = half[:, None] + half[None] + GAP
 need = need + np.where(same, 0, 7)[..., None]           # a bit more air between themes
+needx, needy = need[..., 0], need[..., 1]
 def separate(P, rounds):
+    P = P.copy()
     for _ in range(rounds):
-        d = P[:, None] - P[None]
-        over = need - np.abs(d)
-        hit = (over > .01).all(2); np.fill_diagonal(hit, False)
-        if not hit.any(): break
-        horizontal = over[..., 0] < over[..., 1] * 1.5
-        sign = np.where(d >= 0, 1, -1)
-        push = over * sign * hit[..., None] * .5
-        push[..., 0] *= horizontal; push[..., 1] *= ~horizontal
-        P = P + push.sum(1) / np.maximum(hit.sum(1), 1)[:, None] ** .5
+        dx, dy = P[:, 0, None] - P[:, 0], P[:, 1, None] - P[:, 1]
+        hit = (np.abs(dx) < needx - .01) & (np.abs(dy) < needy - .01)
+        np.fill_diagonal(hit, False)
+        i, j = np.nonzero(hit)
+        if not len(i): break
+        dx, dy = dx[i, j], dy[i, j]
+        ox, oy = needx[i, j] - np.abs(dx), needy[i, j] - np.abs(dy)
+        side = ox < oy * 1.5                            # push along the cheaper axis
+        damp = .5 / np.sqrt(np.bincount(i, minlength=N))[i]
+        P[:, 0] += np.bincount(i, np.where(side, ox * np.where(dx >= 0, 1, -1), 0) * damp, N)
+        P[:, 1] += np.bincount(i, np.where(side, 0, oy * np.where(dy >= 0, 1, -1)) * damp, N)
     return P
 for step in range(260):
     centre = np.array([P[T == t].mean(0) for t in range(themes)])
