@@ -47,13 +47,14 @@ HARDWARE, NEITHER, SOFTWARE, AMBER = "#1c2127", "#cfd5de", "#2d72d2", "#f0b429"
 
 # all in millimetres
 SCALE = 4.6                             # one power of ten on the axis
-BESIDE_DOWN = -24                       # how far below the start what is beside it ends up; means nothing
+BESIDE_DOWN = -36                       # how far below the start what is beside it ends up; means nothing
 WIDE, GLOW = .28, .36                   # width of a lobe relative to its length, and its strength
 LINE, NODE, STROKE = 2.4, 5, 1.5        # line, radius of a node, its ring
 GROWN, SMALLER, SMALLEST = .36, .62, .035       # size of a line growing out of another, of every next round, where to stop
 AWAY, BEND = 62, 5                      # degrees: how far it turns away, and how much it bends back per step
 RUNS_ON = (34, 40)                      # how far the big line goes on before the first and after the last one
 PNG_SCALE, PAD = 25, 3                  # pixels per mm, edge around everything
+NAME_AT = {2: (1.5, -12), 3: (8.6, -.8), 6: (7.6, 6.2)}      # names on the big line that need another place: (right, up) from the node
 LABEL, SMALL, BIG = 4, 3, 6.4           # sizes of the names, the axis, and the two words
 
 # the website's font, embedded so the .svg looks the same everywhere
@@ -95,7 +96,7 @@ def part(p, q, lean, z, wide=WIDE):     # one step: a lobe, with the line throug
               f'transform="translate({x:.2f} {-y:.2f}) rotate({-turn:.1f})" fill="url(#lobe{count})" fill-opacity="{GLOW}"/>')
     put(z, 1, grade(f"step{count}", p, q, list(zip((0, .5, 1), colors(lean))))
               + f'<path d="M{p[0]:.2f} {-p[1]:.2f}L{q[0]:.2f} {-q[1]:.2f}" stroke="url(#step{count})" stroke-width="{LINE * z:.3f}"/>')
-def node(name, p, turn, z, before, after, side, again=False, big=1):   # its name on the side where nothing grows
+def node(name, p, turn, z, before, after, side, again=False, big=1, spot=None):   # its name on the side where nothing grows
     global count
     count += 1
     (x, y), r = p, NODE * z * big
@@ -107,14 +108,15 @@ def node(name, p, turn, z, before, after, side, again=False, big=1):   # its nam
     if r > .3: made += f'<use href="#{name}" transform="translate({x - size / 2:.2f} {-y - size / 2:.2f}) scale({size / 24:.4f})"/>'
     u, v = go((0, 0), turn - side * 90, 1)
     u, v, anchor = (u, v, "start" if u > 0 else "end") if abs(u) > .4 else (0, math.copysign(1, v), "middle")
-    made += word(x + u * (outer + 1.6 * z) + (.6 * z if u > 0 else -.6 * z if u < 0 else 0), y + v * (outer + 1.6 * z), name, LABEL * z, INK, anchor)
+    if spot: made += word(x + spot[0], y + spot[1], name, LABEL * z, INK, "start")
+    else: made += word(x + u * (outer + 1.6 * z) + (.6 * z if u > 0 else -.6 * z if u < 0 else 0), y + v * (outer + (3.2 if anchor == "middle" else 1.6) * z), name, LABEL * z, INK, anchor)
     put(z, 2, made)
     for i, m in ((0, -1), (1, -1), (2, 1), (3, 1)): reach[i] = (min if m < 0 else max)(reach[i], p[i % 2] + m * r)
 
 def next_one(name): return CYCLE[(CYCLE.index(name) + 1) % len(CYCLE)] if name in CYCLE else CYCLE[0]
-def grow(first, p, turn, z, side):      # a line on which this layer is the first
+def grow(first, p, turn, z, side, edge):        # from the edge of its node: a line on which this layer is the first
     back = first if first in CYCLE else CYCLE[-1]
-    name, way = first, -side
+    name, way, p = first, -side, go(p, turn, edge * 1.1)
     while z > SMALLEST:
         a = next_one(name)
         d, lean = step(a, name)
@@ -122,7 +124,7 @@ def grow(first, p, turn, z, side):      # a line on which this layer is the firs
         part(p, q, lean, z)
         after = step(next_one(a), a)[1]
         node(a, q, turn, z, lean, after, way, a == back)
-        grow(a, q, turn + way * AWAY, z * GROWN, way)
+        grow(a, q, turn + way * AWAY, z * GROWN, way, NODE * z)
         if a == back: z *= SMALLER
         p, name, way, turn = q, a, -way, turn - side * BEND
 
@@ -133,8 +135,8 @@ total, before, side = 0, 1, 1
 for k, name in enumerate(chain):
     a = next_one(name)
     d, lean = step(a, name)
-    if k: grow(name, at(total), 45 + side * AWAY, GROWN, side)
-    node(name, at(total), 45, 1, before, lean, side if k else 1, name == CYCLE[-1], 1 if k else 1.25)
+    if k: grow(name, at(total), 45 + side * AWAY, GROWN, side, NODE)
+    node(name, at(total), 45, 1, before, lean, side if k else -1, name == CYCLE[-1], 1 if k else 1.25, NAME_AT.get(k))
     if k < len(chain) - 1: part(at(total), at(total + d), lean, 1); total += d
     before, side = lean, side if k == 0 else -side
 end = total + max(d, RUNS_ON[1] * math.sqrt(.5) / SCALE)
@@ -143,7 +145,7 @@ beside = d * SCALE, BESIDE_DOWN
 turn = math.degrees(math.atan2(beside[1], beside[0]))
 part((0, 0), beside, lean, 1, WIDE * .6)
 node(BESIDE, beside, turn, 1, lean, step(next_one(BESIDE), BESIDE)[1], 1)
-grow(BESIDE, beside, turn + 14, GROWN, 1)
+grow(BESIDE, beside, turn + 24, GROWN, 1, NODE)
 drawing = [thing for key in sorted(layers) for thing in layers[key]]
 layers.clear()
 part(go((0, 0), 45, -2 * RUNS_ON[0]), (0, 0), 1, 1)
@@ -154,6 +156,7 @@ beyond = [thing for key in sorted(layers) for thing in layers[key]]
 
 def direction(name, off, color, back):  # the two directions, along the first step
     middle = step(chain[1], START)[0] * SCALE * math.sqrt(2) / 2
+    if back: middle += 9                # room for what is beside it
     half, long, size, way = len(name) * BIG * .3 + 2, 9, 3.4, -1 if back else 1
     spot = lambda along, o=0: go(go((0, 0), 45, along), 135, off + o)
     tip = middle + way * (half + long)
@@ -179,7 +182,7 @@ out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}mm" height="{he
 <defs><style>{face} text{{font-family:'JetBrainsMono','JetBrains Mono',monospace}}</style>{symbols}{mask("behind", go((0, 0), 45, -RUNS_ON[0] * .95), (-5, -5))}{mask("beyond", at(end), at(total + 1))}</defs>
 <rect x="{low:.2f}" y="{-high:.2f}" width="{WIDTH}" height="{height}" fill="{BACKGROUND}"/>
 <g mask="url(#behind)">''', *behind, '</g><g mask="url(#beyond)">', *beyond, "</g>", *drawing, *words,
-       word(low + PAD, 4, BEFORE, SMALL, DIM, "start"), *axis, "</svg>"]
+       word(-7, -23, BEFORE, SMALL, DIM, "start"), *axis, "</svg>"]
 print(count, "parts")
 
 svg = HERE.with_suffix(".svg")
