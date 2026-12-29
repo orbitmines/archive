@@ -128,8 +128,8 @@ base, _, _, r, angle, inner = layers[0]
 wall, b = r * (1 - EDGE), SIZE * fit(BESIDE, base)
 b = min(b, wall - inner)
 bx, by = towards(0, 0, angle + 180, wall - b)
-out += [circle(bx, by, b), other(*towards(bx, by, angle + 180, b * .42), b * .28),
-        other(*towards(bx, by, angle + 60, b * .5), b * .2), other(*towards(bx, by, angle - 62, b * .52), b * .24)]
+out += [circle(bx, by, b), other(*towards(bx, by, angle + 180, b * .6), b * .2),
+        other(*towards(bx, by, angle + 60, b * .58), b * .15), other(*towards(bx, by, angle - 62, b * .58), b * .18)]
 split = wall - 2 * b                    # where the two layers in the first one touch
 pocket = lambda side, far: (lambda p: towards(*p, angle + 90 * side, far * wall))(towards(0, 0, angle + 180, split + 2))
 ox, oy = pocket(-1, .72)
@@ -147,14 +147,14 @@ for (x1, y1, w1), (x2, y2, w2), k in zip(stops, stops[1:], range(len(stops))):
 for k, (x, y, w) in enumerate(stops):
     name, _, _, r, _, _ = layers[k]
     if k:                               # what else could be in here
-        for turned in (52, -52):
-            px, py, free = room(k, turned)
-            if free > r * .16: out.append(other(px, py, min(free * .3, r * .1)))
+        # on the side the line does not come from
+        px, py, free = max((room(k, t) for t in (52, -52)), key=lambda p: math.dist(p[:2], stops[k - 1][:2]))
+        if free > r * .16: out.append(other(px, py, min(free * .3, r * .1)))
     size = min(w * .43, r * .16)
     out += [f'<circle cx="{x:.3f}" cy="{y:.3f}" r="{size:.3f}" fill="{BACKGROUND}" stroke="{AMBER if name == AGAIN else INK}" stroke-width="{size * .16:.3f}"/>',
             icon(name, x, y, size * 1.2)]
 size = b * .27
-out.append(icon(BESIDE, bx, by, size * 1.3))
+out += [f'<circle cx="{bx:.3f}" cy="{by:.3f}" r="{size:.3f}" fill="{BACKGROUND}" stroke="{INK}" stroke-width="{size * .16:.3f}"/>', icon(BESIDE, bx, by, size * 1.2)]
 
 # names, once
 CHAR, y = FONT_SIZE * .6, SIZE + 10.5
