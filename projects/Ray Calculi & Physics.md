@@ -3,11 +3,7 @@
 
 ---
 
-DEG = 18 cH setup with accounting for mass averaging should give tghe right kind of number.
-
-
 stacking vs nonstacking rays
-
 
 Ray takes x steps to cross x density, what if it's a probabiltiy , or needsw to traverse some local structure that has some chance of deviating from the density x
 
@@ -25,13 +21,3 @@ A perfect magnet would be maximally resistant to gravity in this setting 🤔
 
 Prediction: space contracts when two gravitational waves meet.
 
-
-directional, or on a specific axis gravity becomes possibly.
-
-Gravity reduced if another body passed in front of you to that body.
-
-DIscrete meet at the same point nedxt tick we annihilate
-
-Grav waves changing directional state on arrival? passing through eachother?
-
-TRiangles instead of squares, 6 spokes!
