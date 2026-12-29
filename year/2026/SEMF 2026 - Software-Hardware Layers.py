@@ -22,19 +22,18 @@ BASE = "Physics"
 CLIMB = [
     ("Computer", 0, 11),                # just runs; atoms, around a microsecond a day
     ("Language", 2, 2),                 # an interpreter; an emulator
-    ("Minecraft", 0, 3),                # just runs; together with redstone about 10^5 back to a computer
-    ("Redstone", 2, 1),
-    ("Computer", 3, 1),
+    ("Minecraft", 0, 3),                # just runs
+    ("Computer", 5, 2),                 # built out of blocks, on a sped-up server
     ("Language", 2, 2),
     ("Minecraft", 0, 3),
-    ("Redstone", 2, 1),
-    ("Computer", 3, 1),
+    ("Computer", 5, 2),
+    ("Language", 2, 2),
 ]
-FADE = 7                                # the climb fades out after this many layers
+FADE = 6                                # the climb fades out after this many layers
 AGAIN = "Minecraft"                     # the layer that turns up inside itself
 SIDE = [("Biology", 0, 21)]             # other things directly on the base
 # room for any other layer: (step of the climb or name of a side layer, right, up)
-OPEN = [(2, 1, 3.4), (4, -1.4, 3), ("Biology", 1.8, 2.8)]
+OPEN = [(2, 1, 3.4), (3, -1.4, 3), ("Biology", 1.8, 2.8)]
 OTHER = "any other layer"
 X_AXIS, Y_AXIS = "slowdown in physics", "slowdown of physics in it"
 
@@ -46,7 +45,6 @@ ICONS = {
     "Biology": '<path d="M17.0 2.0L16.9 2.5L16.8 3.0L16.5 3.5L16.0 4.0L15.5 4.5L14.9 5.0L14.3 5.5L13.5 6.0L12.8 6.5L12.0 7.0L11.2 7.5L10.5 8.0L9.7 8.5L9.1 9.0L8.5 9.5L8.0 10.0L7.5 10.5L7.2 11.0L7.1 11.5L7.0 12.0L7.1 12.5L7.2 13.0L7.5 13.5L8.0 14.0L8.5 14.5L9.1 15.0L9.7 15.5L10.5 16.0L11.2 16.5L12.0 17.0L12.8 17.5L13.5 18.0L14.3 18.5L14.9 19.0L15.5 19.5L16.0 20.0L16.5 20.5L16.8 21.0L16.9 21.5L17.0 22.0M7.0 2.0L7.1 2.5L7.2 3.0L7.5 3.5L8.0 4.0L8.5 4.5L9.1 5.0L9.7 5.5L10.5 6.0L11.2 6.5L12.0 7.0L12.8 7.5L13.5 8.0L14.3 8.5L14.9 9.0L15.5 9.5L16.0 10.0L16.5 10.5L16.8 11.0L16.9 11.5L17.0 12.0L16.9 12.5L16.8 13.0L16.5 13.5L16.0 14.0L15.5 14.5L14.9 15.0L14.3 15.5L13.5 16.0L12.8 16.5L12.0 17.0L11.2 17.5L10.5 18.0L9.7 18.5L9.1 19.0L8.5 19.5L8.0 20.0L7.5 20.5L7.2 21.0L7.1 21.5L7.0 22.0M7.2 3H16.8M9.1 5H14.9M9.1 9H14.9M7.0 11.99H17.0M9.1 15H14.9M9.1 19H14.9M7.2 21H16.8"/>',
     "Physics": '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.2" fill="#1c2127"/>'
                '<circle cx="18.7" cy="5.3" r="4" fill="#fff" stroke="none"/><circle cx="18.7" cy="5.3" r="1.6" fill="#1c2127"/>',
-    "Redstone": '<path d="M12 11V22M9.5 6H14.5V11H9.5ZM12 2V3M5 8.5H6M18 8.5H19M6.8 3.6L7.5 4.3M17.2 3.6L16.5 4.3"/>',
 }
 
 BACKGROUND, INK, DIM = "#ffffff", "#1c2127", "#5f6b7c"
@@ -140,11 +138,11 @@ for m, color in ((0, SOFTWARE), (1, HARDWARE)):
     same = [(i, x, y) for i, (n, x, y) in enumerate(climb) if n == AGAIN]
     for (_, x1, y1), (_, x2, y2) in zip(same, same[1:]):
         (ax, ay), (bx, by) = on(m, x1, y1), on(m, x2, y2)
-        (qx, qy) = on(m, (x1 + x2) / 2 + 6.4, (y1 + y2) / 2 - 6.4)
+        (px, py), (qx, qy) = on(m, x1 + 6, y1 - 2), on(m, x2 + 3.5, y2 - 6)
         d = math.hypot(bx - qx, by - qy)
         way = ((bx - qx) / d, (by - qy) / d)
         tip = (bx - way[0] * (R + .8), by - way[1] * (R + .8))
-        out += [f'<path d="M{ax:.2f} {ay:.2f}Q{qx:.2f} {qy:.2f} {tip[0] - way[0] * 2.4:.2f} {tip[1] - way[1] * 2.4:.2f}" fill="none" stroke="{AMBER}" stroke-width="{LINE}"/>',
+        out += [f'<path d="M{ax:.2f} {ay:.2f}C{px:.2f} {py:.2f} {qx:.2f} {qy:.2f} {tip[0] - way[0] * 2.4:.2f} {tip[1] - way[1] * 2.4:.2f}" fill="none" stroke="{AMBER}" stroke-width="{LINE}"/>',
                 head(tip, way, 3.2, AMBER)]
     for i, (name, x, y) in enumerate(climb):
         out.append(circle(name, *on(m, x, y), AMBER if name == AGAIN else color, strength(i)))
