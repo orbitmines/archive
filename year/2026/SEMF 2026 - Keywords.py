@@ -18,6 +18,7 @@ COLORS = ["#2563eb", "#c2410c", "#0f766e", "#7c3aed", "#be185d",
           "#a16207", "#15803d", "#475569", "#b91c1c", "#0e7490"]
 ASPECT = 1.5        # wider than tall
 GAP = (16, 9)       # space around words
+MIDDLE = ["Interoperability", "Reprogrammability"]   # held in the middle, left to right ([] = free)
 LINES = False       # faint lines for the ~ links
 FONT = "Liberation Sans, Arial, Helvetica, sans-serif"
 
@@ -47,6 +48,9 @@ if len(index) < len(words):
     sys.exit("Listed twice: " + ", ".join(sorted({x for x in names if names.count(x) > 1})))
 bad = [f"line {n}: '{b}'" for _, b, n in links if b.lower() not in index]
 if bad: sys.exit("Unknown name after ~\n  " + "\n  ".join(bad))
+lost = [m for m in MIDDLE if m.lower() not in index]
+if lost: sys.exit("MIDDLE has names that are not in the list: " + ", ".join(lost))
+pins = [index[m.lower()] for m in MIDDLE]
 edges = [(index[a.lower()], index[b.lower()]) for a, b, _ in links]
 
 # --- semantic distance = shortest path over themes and links
@@ -76,12 +80,14 @@ def smacof(X, steps=150):
         B = -WD / np.maximum(dist(X), 1e-9); np.fill_diagonal(B, 0)
         np.fill_diagonal(B, -B.sum(1))
         X = Vi @ (B @ X)
+        if pins: X[pins] = np.c_[(np.arange(len(pins)) - (len(pins) - 1) / 2) * 2.2, np.zeros(len(pins))]
     return X
 rng = np.random.default_rng(1)
 def stress(X): return (W * (dist(X) - D) ** 2).sum()
 X = min((smacof(rng.normal(size=(N, 2)) * 4) for _ in range(12)), key=stress)
-X -= X.mean(0)
-X = X @ np.linalg.svd(X, full_matrices=False)[2].T      # longest side horizontal
+if not pins:
+    X -= X.mean(0)
+    X = X @ np.linalg.svd(X, full_matrices=False)[2].T      # longest side horizontal
 
 def width(text, kind):
     size = SIZES[kind]
@@ -96,10 +102,15 @@ half = np.c_[[width(w[0], w[1]) for w in words], size * .95] / 2
 P = X * [170 * ASPECT, 170]
 need = half[:, None] + half[None] + GAP
 need = need + np.where(same, 0, 7)[..., None]           # a bit more air between themes
+pinned = np.zeros((len(pins), 2))                        # side by side, centred on 0
+if pins:
+    w = half[pins, 0] * 2 + 40
+    pinned[:, 0] = np.cumsum(w) - w / 2 - w.sum() / 2
 needx, needy = need[..., 0], need[..., 1]
 def separate(P, rounds):
     P = P.copy()
     for _ in range(rounds):
+        P[pins] = pinned
         dx, dy = P[:, 0, None] - P[:, 0], P[:, 1, None] - P[:, 1]
         hit = (np.abs(dx) < needx - .01) & (np.abs(dy) < needy - .01)
         np.fill_diagonal(hit, False)
@@ -117,6 +128,7 @@ for step in range(260):
     P = P + (centre[T] - P) * .03                       # keep themes together
     P = separate(P * .988, 12)
 P = separate(P, 4000)
+P[pins] = pinned
 d = np.abs(P[:, None] - P[None]); clash = (d < half[:, None] + half[None]).all(2)
 np.fill_diagonal(clash, False)
 if clash.any(): print("warning: some words still overlap", file=sys.stderr)
@@ -124,6 +136,7 @@ if clash.any(): print("warning: some words still overlap", file=sys.stderr)
 # --- draw
 M = 60
 low, high = (P - half).min(0) - M, (P + half).max(0) + M
+if pins: high = np.maximum(high, -low); low = -high      # keep the middle in the middle
 P = P - low; w, h = high - low
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.0f} {h:.0f}">',
        '<rect width="100%" height="100%" fill="#fff"/>']
