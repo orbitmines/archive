@@ -15,25 +15,25 @@ HERE = Path(__file__).resolve()
 EXAMPLES = [
     dict(
         file="",
-        layers=["Minecraft", "Programming language", "Computer", "Physics"],
+        layers=["Minecraft", "Programming language", "Computer", "Biology", "Physics"],
         selections=[
+            ["Physics", "Biology"],
             ["Physics", "Computer"],
             ["Computer", "Minecraft"],
             ["Physics", "Computer", "Programming language", "Minecraft"],
         ],
         loops=[["Computer", "Programming language", "Minecraft"]],
     ),
-    dict(
-        file=" (Biology)",
-        layers=["Psychology", "Neuroscience", "Biology", "Physics"],
-        selections=[
-            ["Physics", "Biology"],
-            ["Biology", "Psychology"],
-            ["Physics", "Biology", "Neuroscience", "Psychology"],
-        ],
-        loops=[["Biology", "Neuroscience", "Psychology"]],
-    ),
 ]
+
+# drawn next to a layer's name, as lines on a 24 x 24 grid; a layer without one just gets no icon
+ICONS = {
+    "Minecraft": '<path d="M12 2L21 7V17L12 22L3 17V7ZM3 7L12 12L21 7M12 12V22"/>',
+    "Programming language": '<path d="M7 6L1.5 12L7 18M17 6L22.5 12L17 18M14 4L10 20"/>',
+    "Computer": '<rect x="2" y="3" width="20" height="14" rx="1.5"/><path d="M12 17V21M7.5 21H16.5"/>',
+    "Biology": '<path d="M17.0 2.0L16.9 2.5L16.8 3.0L16.5 3.5L16.0 4.0L15.5 4.5L14.9 5.0L14.3 5.5L13.5 6.0L12.8 6.5L12.0 7.0L11.2 7.5L10.5 8.0L9.7 8.5L9.1 9.0L8.5 9.5L8.0 10.0L7.5 10.5L7.2 11.0L7.1 11.5L7.0 12.0L7.1 12.5L7.2 13.0L7.5 13.5L8.0 14.0L8.5 14.5L9.1 15.0L9.7 15.5L10.5 16.0L11.2 16.5L12.0 17.0L12.8 17.5L13.5 18.0L14.3 18.5L14.9 19.0L15.5 19.5L16.0 20.0L16.5 20.5L16.8 21.0L16.9 21.5L17.0 22.0M7.0 2.0L7.1 2.5L7.2 3.0L7.5 3.5L8.0 4.0L8.5 4.5L9.1 5.0L9.7 5.5L10.5 6.0L11.2 6.5L12.0 7.0L12.8 7.5L13.5 8.0L14.3 8.5L14.9 9.0L15.5 9.5L16.0 10.0L16.5 10.5L16.8 11.0L16.9 11.5L17.0 12.0L16.9 12.5L16.8 13.0L16.5 13.5L16.0 14.0L15.5 14.5L14.9 15.0L14.3 15.5L13.5 16.0L12.8 16.5L12.0 17.0L11.2 17.5L10.5 18.0L9.7 18.5L9.1 19.0L8.5 19.5L8.0 20.0L7.5 20.5L7.2 21.0L7.1 21.5L7.0 22.0M7.2 3H16.8M9.1 5H14.9M9.1 9H14.9M7.0 11.99H17.0M9.1 15H14.9M9.1 19H14.9M7.2 21H16.8"/>',
+    "Physics": '<path d="M4 2.5H9.5V13A2.5 2.5 0 0 0 14.5 13V2.5H20V13A8 8 0 0 1 4 13ZM4 7.5H9.5M14.5 7.5H20"/>',
+}
 
 BACKGROUND, INK, GUIDE = "#ffffff", "#1c2127", "#dce0e5"
 HARDWARE, SOFTWARE, AMBER = "#1c2127", "#2d72d2", "#f0b429"
@@ -42,7 +42,7 @@ HARDWARE, SOFTWARE, AMBER = "#1c2127", "#2d72d2", "#f0b429"
 STEP, GAP = 10.5, 9                     # space between layers, between lines
 LEGEND, PAD = 10, 2                     # space down to the legend, edge around everything
 PNG_SCALE = 27.2                        # pixels per mm, the same for every picture
-FONT_SIZE = 3.8
+FONT_SIZE, ICON = 3.8, 5.6
 R, RING, STROKE, LOOP = 1.8, 1, .7, 3.5  # ring size, ring thickness, line thickness, loop radius
 
 # the website's font, embedded so the .svg looks the same everywhere
@@ -59,7 +59,7 @@ def draw(file, layers, selections, loops):
     if unknown: sys.exit("Not in the layers: " + ", ".join(sorted(unknown)))
     CHAR = FONT_SIZE * .6                   # letter width, monospace
     NAMES = max(map(len, layers)) * CHAR    # where names end
-    FIRST = NAMES + 6                       # first line
+    FIRST = NAMES + ICON + 8                       # first line
     row = {name: i * STEP for i, name in enumerate(layers)}
     RIGHT = FIRST + (len(lines) - 1) * GAP + (2 * LOOP + 1.6 if loops else R + RING / 2)
     bottom = max(row.values()) + LEGEND
@@ -79,8 +79,11 @@ def draw(file, layers, selections, loops):
     <linearGradient id="link" x1="0" y1="1" x2="0" y2="0"><stop offset=".2" stop-color="{HARDWARE}"/><stop offset=".8" stop-color="{SOFTWARE}"/></linearGradient></defs>
     <rect x="{left}" y="{top}" width="{WIDTH}" height="{height}" fill="{BACKGROUND}"/>''']
     for name, y in row.items():
-        out += [f'<path d="M{NAMES + 2.5} {y}H{RIGHT}" stroke="{GUIDE}" stroke-width=".3"/>',
+        out += [f'<path d="M{NAMES + ICON + 4.5} {y}H{RIGHT}" stroke="{GUIDE}" stroke-width=".3"/>',
                 text(NAMES, y, name, INK, 'text-anchor="end"')]
+        if name in ICONS:
+            out.append(f'<g transform="translate({NAMES + 2.5:.2f} {y - ICON / 2:.2f}) scale({ICON / 24:.4f})" fill="none" stroke="{INK}" '
+                       f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>')
 
     for i, (chosen, loop) in enumerate(lines):
         x = FIRST + i * GAP
