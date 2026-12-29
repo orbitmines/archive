@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve()
 
 CYCLE = ["Computer", "Language", "Minecraft"]   # each in the one before it, and the first in the last again
 # the lines: (the layer it starts from, what that is in itself), above and below the arrow
-ABOVE = [("Physics", "any other layer"), ("Biology", "Physics")]
+ABOVE = [("Physics", "any layer"), ("Biology", "Physics")]
 BELOW = [("Computer", "Physics"), ("Language", "Computer"), ("Minecraft", "Language")]
 UNTIL = 28                              # how far the lines go, in powers of ten
 # (A, B): slowdown of A in B (up), and of B in A (down), in powers of ten. Rough estimates: change or add any.
