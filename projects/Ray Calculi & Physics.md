@@ -86,31 +86,3 @@ DIscrete meet at the same point nedxt tick we annihilate
 Grav waves changing directional state on arrival? passing through eachother?
 
 TRiangles instead of squares, 6 spokes!
-
----
-
-# XOR Universe
-Ok the last week I've been thinking about physics a lot, and would like to hear what someone thinks who knows more of physics than I do about one of the specific ideas I had.
-
-So yeah I was trying to come with ideas on how to recover electromagnetism & gravity-like things from local rules only. So the idea is currently that it's caused by some preference the universe has for locally satisfying XOR spatial relationships.
-
-I came to the idea by thinking about what fundamentally is necessary for things like electrons/positrons, negative/positive charges existing. And them repelling/attracting and then in this example annihilating each-other. (Difference annihilates, sameness repells --> XOR)
-
-So to expand on the idea...
-
-Let's take a simple 1D example, have yet to figure it out properly with movement in fractal and integer dimensions, but the basis of the idea is there.
-
-You annihilate when interacting with an opposite polarity (thus attracting):
-![[Pasted image 20260805184141.png]]
-
-Or turn around when interacting with the same polarity (thus repelling):
-![[Pasted image 20260805184218.png]]
-
-Then in this setup, if we say had perfectly charged fields (charge meaning a dominance of some polarity in some region), and aimed them at each-other. They would annihilate if they were opposite, move away if they were the same.
-
-![[Screencast from 2026-08-04 17-39-29.webm]]
-
-Then the interesting thing happens when you do the following: Gravitational waves are achieved by spinning a magnet real fast getting alternating waves of "positive/negative charges" -> which on net then are uncharged. Causing space to be annihilated when reaching other waves from other sources - All from local interactions.
-![[Screencast from 2026-08-05 16-29-52.webm]]
-
-So yeah was wondering if this was an interesting property for a way of unifying some ideas in physics. Or at least to get a physicists opinion on it. Ofc this would be more complicated in a 3d setting, but the base idea would be the same.
