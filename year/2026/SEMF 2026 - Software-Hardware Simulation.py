@@ -100,9 +100,9 @@ X, Y = lambda v: v * SCALE, lambda v: -v * SCALE
 lo, hi = -EDGE * SCALE, size * SCALE
 left, top = lo - 6 - PAD, -hi - PAD
 WIDTH, height = round(hi + PAD - left, 2), round(-lo + 20 + PAD - top, 2)
-def icon(name, x, y):
+def icon(name, x, y, size=ICON):
     if name not in ICONS: return ""
-    return (f'<g transform="translate({x - ICON / 2:.2f} {y - ICON / 2:.2f}) scale({ICON / 24:.4f})" fill="none" stroke="{INK}" '
+    return (f'<g transform="translate({x - size / 2:.2f} {y - size / 2:.2f}) scale({size / 24:.4f})" fill="none" stroke="{INK}" '
             f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>')
 
 out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}mm" height="{height}mm" viewBox="{left} {top} {WIDTH} {height}">
@@ -141,8 +141,8 @@ for k, corners in enumerate(order):     # and from square to square
 out.append(f'<circle cx="0" cy="0" r="1.7" fill="{BACKGROUND}" stroke="{AMBER}" stroke-width="1"/>')
 for (a, b), (x, y) in points.items():
     x, y, (w, h) = X(x), Y(y), BOX
-    out += [f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{h / 2}" fill="{BACKGROUND}" stroke="{AMBER if a == b else SOFTWARE if y < -x else HARDWARE}" stroke-width="{STROKE}"/>',
-            icon(a, x - w / 4 - .2, y), icon(b, x + w / 4 + .2, y), text(x, y, "in", DIM, 2.2)]
+    out += [f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{h / 2}" fill="{BACKGROUND}" stroke="{AMBER if a == b else shade((x, -y))}" stroke-width="{STROKE}"/>',
+            text(x, y, "in", DIM, 2), icon(a, x - w / 4 - .4, y, 4.4), icon(b, x + w / 4 + .4, y, 4.4)]
 
 # the names, once
 CHAR, shown = FONT_SIZE * .6, list(dict.fromkeys(n for chain, _ in LOOPS for n in chain))
