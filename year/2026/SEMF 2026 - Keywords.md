@@ -120,8 +120,7 @@ Regenerate the picture: `python3 "SEMF 2026 - Keywords.py"`
 - Loss of predictability ~ Predictive power, Halting
 - Under-determined models ~ Loss of predictability
 
-## Life & Mind
-- **Biology**
+## Biology
 - **Psychology**
 - Psychosis ~ Psychology
 - Interop with technology ~ Biology, Interoperability

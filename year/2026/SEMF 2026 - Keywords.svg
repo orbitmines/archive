@@ -1,124 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1097" viewBox="0 0 1920 1097">
+<svg xmlns="http://www.w3.org/2000/svg" width="1752" height="1071" viewBox="0 0 1752 1071">
 <rect width="100%" height="100%" fill="#fff"/>
 <g font-family="Liberation Sans, Arial, Helvetica, sans-serif" text-anchor="middle" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke">
-<text x="1130.7" y="445.8" font-size="46" fill="#2563eb" font-weight="bold">Interoperability</text>
-<text x="1039.0" y="317.6" font-size="27" fill="#2563eb" font-weight="bold">Horizontal interoperability</text>
-<text x="1050.4" y="369.4" font-size="27" fill="#2563eb" font-weight="bold">Vertical interoperability</text>
-<text x="1292.2" y="369.4" font-size="27" fill="#2563eb" font-weight="bold">Universality</text>
-<text x="1297.3" y="334.8" font-size="27" fill="#2563eb" font-weight="bold">Constraints</text>
-<text x="1101.7" y="258.0" font-size="18" fill="#2563eb">Restrictions of systems</text>
-<text x="1127.5" y="284.1" font-size="18" fill="#2563eb">Working together while locked</text>
-<text x="1005.3" y="396.6" font-size="18" fill="#2563eb">Compatibility</text>
-<text x="1396.1" y="443.1" font-size="18" fill="#2563eb">Turing completeness</text>
-<text x="1201.9" y="396.6" font-size="18" fill="#2563eb">Near-universality of computation</text>
-<text x="1081.5" y="475.4" font-size="18" fill="#2563eb">Aggregate effects</text>
-<text x="1082.8" y="501.5" font-size="18" fill="#2563eb">Thermodynamics</text>
-<text x="948.6" y="592.3" font-size="46" fill="#c2410c" font-weight="bold">Reprogrammability</text>
-<text x="1059.7" y="542.0" font-size="27" fill="#c2410c" font-weight="bold">Persuadability</text>
-<text x="915.5" y="629.4" font-size="27" fill="#c2410c" font-weight="bold">Evolvability</text>
-<text x="918.9" y="690.1" font-size="27" fill="#c2410c" font-weight="bold">Hackability</text>
-<text x="1097.0" y="621.9" font-size="18" fill="#c2410c">Self-reprogrammability</text>
-<text x="1113.8" y="674.1" font-size="18" fill="#c2410c">External reprogrammability</text>
-<text x="986.6" y="717.3" font-size="18" fill="#c2410c">Chaining attack vectors</text>
-<text x="1054.1" y="743.4" font-size="18" fill="#c2410c">Breaking in</text>
-<text x="1042.3" y="648.0" font-size="18" fill="#c2410c">Plasticity</text>
-<text x="913.6" y="656.6" font-size="18" fill="#c2410c">Indirect encodings</text>
-<text x="882.4" y="537.0" font-size="18" fill="#c2410c">Connection costs</text>
-<text x="1627.9" y="354.4" font-size="46" fill="#0f766e" font-weight="bold">Navigation vs Design</text>
-<text x="1293.0" y="249.9" font-size="27" fill="#0f766e" font-weight="bold">Navigability</text>
-<text x="1388.5" y="293.1" font-size="27" fill="#0f766e" font-weight="bold">Design</text>
-<text x="1430.9" y="383.9" font-size="18" fill="#0f766e">Redesign</text>
-<text x="1220.0" y="189.1" font-size="27" fill="#0f766e" font-weight="bold">State space</text>
-<text x="1359.6" y="190.3" font-size="18" fill="#0f766e">Fixed space</text>
-<text x="1212.0" y="216.4" font-size="18" fill="#0f766e">Modifiable space</text>
-<text x="1411.2" y="216.4" font-size="18" fill="#0f766e">Eroding the path as you walk</text>
-<text x="1552.8" y="462.1" font-size="18" fill="#0f766e">Ecological fit</text>
-<text x="1457.8" y="410.0" font-size="18" fill="#0f766e">Statistical trends</text>
-<text x="1553.5" y="383.9" font-size="18" fill="#0f766e">Possible logistics</text>
-<text x="1298.9" y="294.3" font-size="18" fill="#0f766e">Search</text>
-<text x="479.8" y="434.6" font-size="46" fill="#7c3aed" font-weight="bold">Translatability</text>
-<text x="403.8" y="291.5" font-size="27" fill="#7c3aed" font-weight="bold">Communicability</text>
-<text x="484.7" y="506.3" font-size="27" fill="#7c3aed" font-weight="bold">Compilability</text>
-<text x="515.9" y="471.6" font-size="27" fill="#7c3aed" font-weight="bold">Description length</text>
-<text x="306.5" y="359.3" font-size="18" fill="#7c3aed">Vocabulary size</text>
-<text x="184.6" y="465.8" font-size="18" fill="#7c3aed">Mutual information of primitives</text>
-<text x="562.3" y="567.0" font-size="27" fill="#7c3aed" font-weight="bold">Kolmogorov complexity</text>
-<text x="662.5" y="507.4" font-size="18" fill="#7c3aed">Invariance theorem</text>
-<text x="594.3" y="533.5" font-size="18" fill="#7c3aed">Interpreter length</text>
-<text x="236.1" y="491.9" font-size="18" fill="#7c3aed">Natural languages</text>
-<text x="445.0" y="258.0" font-size="18" fill="#7c3aed">Lossy translation</text>
-<text x="318.5" y="385.4" font-size="18" fill="#7c3aed">Amplification</text>
-<text x="472.1" y="318.7" font-size="18" fill="#7c3aed">Optimization</text>
-<text x="650.0" y="711.1" font-size="46" fill="#be185d" font-weight="bold">Representation</text>
-<text x="557.8" y="634.7" font-size="27" fill="#be185d" font-weight="bold">Programming languages</text>
-<text x="642.8" y="861.1" font-size="27" fill="#be185d" font-weight="bold">White box</text>
-<text x="760.9" y="748.2" font-size="27" fill="#be185d" font-weight="bold">Black box</text>
-<text x="579.0" y="888.3" font-size="18" fill="#be185d">Unified factored representation</text>
-<text x="676.8" y="801.5" font-size="18" fill="#be185d">Fractured entangled representation</text>
-<text x="575.3" y="748.2" font-size="27" fill="#be185d" font-weight="bold">Control systems</text>
-<text x="395.7" y="827.6" font-size="18" fill="#be185d">Cybernetics</text>
-<text x="360.2" y="853.7" font-size="18" fill="#be185d">Prescription systems</text>
-<text x="644.0" y="662.0" font-size="18" fill="#be185d">Symbolic systems</text>
-<text x="469.2" y="801.5" font-size="18" fill="#be185d">Mathematics</text>
-<text x="599.1" y="775.4" font-size="18" fill="#be185d">Crystallized systems</text>
-<text x="642.5" y="827.6" font-size="18" fill="#be185d">LLMs &amp; agents</text>
-<text x="510.8" y="827.6" font-size="18" fill="#be185d">Game of Life</text>
-<text x="645.5" y="601.2" font-size="18" fill="#be185d">Description levels</text>
-<text x="405.4" y="775.4" font-size="18" fill="#be185d">Chosen representations</text>
-<text x="420.6" y="662.0" font-size="18" fill="#be185d">Art &amp; ethics</text>
-<text x="346.6" y="801.5" font-size="18" fill="#be185d">Concreteness</text>
-<text x="779.5" y="176.2" font-size="46" fill="#a16207" font-weight="bold">Criticality</text>
-<text x="1121.5" y="126.4" font-size="27" fill="#a16207" font-weight="bold">Phase transitions</text>
-<text x="951.6" y="213.2" font-size="27" fill="#a16207" font-weight="bold">Scale invariance</text>
-<text x="938.9" y="100.9" font-size="18" fill="#a16207">Critical points</text>
-<text x="950.4" y="74.9" font-size="18" fill="#a16207">Subcritical / supercritical</text>
-<text x="823.9" y="100.9" font-size="18" fill="#a16207">Percolation</text>
-<text x="892.4" y="127.0" font-size="18" fill="#a16207">Critical nodes</text>
-<text x="1010.8" y="179.7" font-size="18" fill="#a16207">Closeness of configurations</text>
-<text x="1017.4" y="153.6" font-size="18" fill="#a16207">Space folding</text>
-<text x="635.3" y="374.9" font-size="46" fill="#15803d" font-weight="bold">Levels of organization</text>
-<text x="802.5" y="447.1" font-size="27" fill="#15803d" font-weight="bold">Software / hardware</text>
-<text x="856.5" y="273.6" font-size="18" fill="#15803d">Relativity of software / hardware</text>
-<text x="787.2" y="299.6" font-size="18" fill="#15803d">Macro flexibility</text>
-<text x="716.0" y="474.3" font-size="18" fill="#15803d">Micro flexibility</text>
-<text x="613.3" y="324.6" font-size="27" fill="#15803d" font-weight="bold">Modularity</text>
-<text x="870.8" y="247.5" font-size="18" fill="#15803d">Modules</text>
-<text x="622.6" y="285.6" font-size="18" fill="#15803d">Near-decomposability</text>
-<text x="773.7" y="247.5" font-size="18" fill="#15803d">Separability</text>
-<text x="847.2" y="503.9" font-size="18" fill="#15803d">Recapitulation theory</text>
-<text x="773.2" y="325.7" font-size="18" fill="#15803d">Strong foundations</text>
-<text x="866.1" y="477.8" font-size="18" fill="#15803d">Hierarchy of needs</text>
-<text x="1012.7" y="857.7" font-size="46" fill="#475569" font-weight="bold">Robustness vs Prediction</text>
-<text x="982.0" y="981.5" font-size="27" fill="#475569" font-weight="bold">Robustness</text>
-<text x="1110.0" y="783.9" font-size="27" fill="#475569" font-weight="bold">Predictive power</text>
-<text x="982.1" y="946.9" font-size="27" fill="#475569" font-weight="bold">Trade-offs &amp; extremes</text>
-<text x="913.3" y="789.8" font-size="27" fill="#475569" font-weight="bold">Complexity</text>
-<text x="982.0" y="1008.7" font-size="18" fill="#475569">Model simplicity</text>
-<text x="812.1" y="895.3" font-size="18" fill="#475569">Internal inconsistency</text>
-<text x="1092.3" y="913.4" font-size="18" fill="#475569">Tautological models</text>
-<text x="955.9" y="894.7" font-size="27" fill="#475569" font-weight="bold">Chaos</text>
-<text x="982.0" y="1034.8" font-size="18" fill="#475569">Non-chaotic systems</text>
-<text x="1044.2" y="887.3" font-size="18" fill="#475569">Entropy</text>
-<text x="1334.6" y="577.6" font-size="46" fill="#b91c1c" font-weight="bold">Self-reference</text>
-<text x="1220.7" y="520.2" font-size="27" fill="#b91c1c" font-weight="bold">Halting</text>
-<text x="1583.5" y="542.3" font-size="27" fill="#b91c1c" font-weight="bold">Fixed points</text>
-<text x="1345.5" y="528.4" font-size="18" fill="#b91c1c">Incompleteness</text>
-<text x="1368.6" y="502.3" font-size="18" fill="#b91c1c">Singularities</text>
-<text x="1388.4" y="476.2" font-size="18" fill="#b91c1c">Fractal runaways</text>
-<text x="1292.2" y="607.2" font-size="18" fill="#b91c1c">Loss of predictability</text>
-<text x="1556.6" y="607.2" font-size="18" fill="#b91c1c">Under-determined models</text>
-<text x="1246.0" y="730.3" font-size="46" fill="#0e7490" font-weight="bold">Life &amp; Mind</text>
-<text x="1293.8" y="673.8" font-size="27" fill="#0e7490" font-weight="bold">Biology</text>
-<text x="1435.1" y="673.8" font-size="27" fill="#0e7490" font-weight="bold">Psychology</text>
-<text x="1426.4" y="701.0" font-size="18" fill="#0e7490">Psychosis</text>
-<text x="1336.9" y="640.3" font-size="18" fill="#0e7490">Interop with technology</text>
-<text x="1415.6" y="802.0" font-size="27" fill="#0e7490" font-weight="bold">Prokaryota-like</text>
-<text x="1333.4" y="767.3" font-size="27" fill="#0e7490" font-weight="bold">Eukaryota-like</text>
-<text x="1268.2" y="894.3" font-size="18" fill="#0e7490">Causal isolation</text>
-<text x="1442.7" y="829.2" font-size="18" fill="#0e7490">Connectedness to environment</text>
-<text x="1483.7" y="727.1" font-size="18" fill="#0e7490">Life cycles</text>
-<text x="1370.7" y="855.3" font-size="18" fill="#0e7490">Mutation rate</text>
-<text x="1572.5" y="753.2" font-size="18" fill="#0e7490">DNA repair</text>
-<text x="1507.8" y="855.3" font-size="18" fill="#0e7490">Body plan rigidity</text>
+<text x="738.9" y="676.5" font-size="46" fill="#2563eb" font-weight="bold">Interoperability</text>
+<text x="793.2" y="800.4" font-size="27" fill="#2563eb" font-weight="bold">Horizontal interoperability</text>
+<text x="863.5" y="765.7" font-size="27" fill="#2563eb" font-weight="bold">Vertical interoperability</text>
+<text x="480.2" y="660.9" font-size="27" fill="#2563eb" font-weight="bold">Universality</text>
+<text x="623.2" y="765.7" font-size="27" fill="#2563eb" font-weight="bold">Constraints</text>
+<text x="738.8" y="827.6" font-size="18" fill="#2563eb">Restrictions of systems</text>
+<text x="717.4" y="853.7" font-size="18" fill="#2563eb">Working together while locked</text>
+<text x="880.3" y="714.2" font-size="18" fill="#2563eb">Compatibility</text>
+<text x="562.5" y="627.3" font-size="18" fill="#2563eb">Turing completeness</text>
+<text x="683.7" y="732.2" font-size="18" fill="#2563eb">Near-universality of computation</text>
+<text x="737.3" y="706.1" font-size="18" fill="#2563eb">Aggregate effects</text>
+<text x="730.8" y="627.3" font-size="18" fill="#2563eb">Thermodynamics</text>
+<text x="739.6" y="444.2" font-size="46" fill="#c2410c" font-weight="bold">Reprogrammability</text>
+<text x="668.4" y="524.9" font-size="27" fill="#c2410c" font-weight="bold">Persuadability</text>
+<text x="611.6" y="490.2" font-size="27" fill="#c2410c" font-weight="bold">Evolvability</text>
+<text x="807.2" y="367.8" font-size="27" fill="#c2410c" font-weight="bold">Hackability</text>
+<text x="629.4" y="342.9" font-size="18" fill="#c2410c">Self-reprogrammability</text>
+<text x="659.0" y="395.0" font-size="18" fill="#c2410c">External reprogrammability</text>
+<text x="732.9" y="316.8" font-size="18" fill="#c2410c">Chaining attack vectors</text>
+<text x="709.5" y="290.7" font-size="18" fill="#c2410c">Breaking in</text>
+<text x="684.4" y="369.0" font-size="18" fill="#c2410c">Plasticity</text>
+<text x="855.7" y="395.0" font-size="18" fill="#c2410c">Indirect encodings</text>
+<text x="771.7" y="490.6" font-size="18" fill="#c2410c">Connection costs</text>
+<text x="292.6" y="718.2" font-size="46" fill="#0f766e" font-weight="bold">Navigation vs Design</text>
+<text x="449.4" y="755.2" font-size="27" fill="#0f766e" font-weight="bold">Navigability</text>
+<text x="312.6" y="755.2" font-size="27" fill="#0f766e" font-weight="bold">Design</text>
+<text x="342.7" y="665.8" font-size="18" fill="#0f766e">Redesign</text>
+<text x="499.4" y="859.6" font-size="27" fill="#0f766e" font-weight="bold">State space</text>
+<text x="359.9" y="808.5" font-size="18" fill="#0f766e">Fixed space</text>
+<text x="506.9" y="826.1" font-size="18" fill="#0f766e">Modifiable space</text>
+<text x="307.8" y="782.4" font-size="18" fill="#0f766e">Eroding the path as you walk</text>
+<text x="405.8" y="613.6" font-size="18" fill="#0f766e">Ecological fit</text>
+<text x="314.7" y="639.7" font-size="18" fill="#0f766e">Statistical trends</text>
+<text x="220.1" y="665.8" font-size="18" fill="#0f766e">Possible logistics</text>
+<text x="574.5" y="800.0" font-size="18" fill="#0f766e">Search</text>
+<text x="1352.2" y="684.6" font-size="46" fill="#7c3aed" font-weight="bold">Translatability</text>
+<text x="1144.5" y="756.2" font-size="27" fill="#7c3aed" font-weight="bold">Communicability</text>
+<text x="1607.6" y="636.4" font-size="27" fill="#7c3aed" font-weight="bold">Compilability</text>
+<text x="1255.1" y="721.6" font-size="27" fill="#7c3aed" font-weight="bold">Description length</text>
+<text x="1332.3" y="774.9" font-size="18" fill="#7c3aed">Vocabulary size</text>
+<text x="1219.6" y="827.1" font-size="18" fill="#7c3aed">Mutual information of primitives</text>
+<text x="1271.8" y="582.1" font-size="27" fill="#7c3aed" font-weight="bold">Kolmogorov complexity</text>
+<text x="1274.6" y="635.4" font-size="18" fill="#7c3aed">Invariance theorem</text>
+<text x="1255.7" y="609.3" font-size="18" fill="#7c3aed">Interpreter length</text>
+<text x="1342.4" y="748.8" font-size="18" fill="#7c3aed">Natural languages</text>
+<text x="1280.6" y="801.0" font-size="18" fill="#7c3aed">Lossy translation</text>
+<text x="1146.0" y="783.5" font-size="18" fill="#7c3aed">Amplification</text>
+<text x="1070.5" y="688.1" font-size="18" fill="#7c3aed">Optimization</text>
+<text x="1140.3" y="408.1" font-size="46" fill="#be185d" font-weight="bold">Representation</text>
+<text x="1335.2" y="505.9" font-size="27" fill="#be185d" font-weight="bold">Programming languages</text>
+<text x="1195.2" y="253.4" font-size="27" fill="#be185d" font-weight="bold">White box</text>
+<text x="965.2" y="357.8" font-size="27" fill="#be185d" font-weight="bold">Black box</text>
+<text x="1147.2" y="280.7" font-size="18" fill="#be185d">Unified factored representation</text>
+<text x="1164.8" y="306.8" font-size="18" fill="#be185d">Fractured entangled representation</text>
+<text x="1375.1" y="445.2" font-size="27" fill="#be185d" font-weight="bold">Control systems</text>
+<text x="1272.6" y="358.9" font-size="18" fill="#be185d">Cybernetics</text>
+<text x="1406.8" y="411.6" font-size="18" fill="#be185d">Prescription systems</text>
+<text x="1249.0" y="472.4" font-size="18" fill="#be185d">Symbolic systems</text>
+<text x="1232.1" y="332.8" font-size="18" fill="#be185d">Mathematics</text>
+<text x="1127.0" y="358.9" font-size="18" fill="#be185d">Crystallized systems</text>
+<text x="1105.1" y="332.8" font-size="18" fill="#be185d">LLMs &amp; agents</text>
+<text x="1327.3" y="254.6" font-size="18" fill="#be185d">Game of Life</text>
+<text x="1182.8" y="445.5" font-size="18" fill="#be185d">Description levels</text>
+<text x="1417.0" y="306.8" font-size="18" fill="#be185d">Chosen representations</text>
+<text x="1332.4" y="280.7" font-size="18" fill="#be185d">Art &amp; ethics</text>
+<text x="1354.7" y="332.8" font-size="18" fill="#be185d">Concreteness</text>
+<text x="965.7" y="892.3" font-size="46" fill="#a16207" font-weight="bold">Criticality</text>
+<text x="848.8" y="981.6" font-size="27" fill="#a16207" font-weight="bold">Phase transitions</text>
+<text x="966.2" y="842.0" font-size="27" fill="#a16207" font-weight="bold">Scale invariance</text>
+<text x="848.8" y="1008.8" font-size="18" fill="#a16207">Critical points</text>
+<text x="849.1" y="948.0" font-size="18" fill="#a16207">Subcritical / supercritical</text>
+<text x="961.4" y="921.9" font-size="18" fill="#a16207">Percolation</text>
+<text x="845.8" y="921.9" font-size="18" fill="#a16207">Critical nodes</text>
+<text x="733.5" y="886.8" font-size="18" fill="#a16207">Closeness of configurations</text>
+<text x="720.7" y="912.9" font-size="18" fill="#a16207">Space folding</text>
+<text x="852.2" y="590.8" font-size="46" fill="#15803d" font-weight="bold">Levels of organization</text>
+<text x="993.2" y="514.3" font-size="27" fill="#15803d" font-weight="bold">Software / hardware</text>
+<text x="1096.9" y="541.6" font-size="18" fill="#15803d">Relativity of software / hardware</text>
+<text x="1092.4" y="478.6" font-size="18" fill="#15803d">Macro flexibility</text>
+<text x="1030.7" y="452.5" font-size="18" fill="#15803d">Micro flexibility</text>
+<text x="996.3" y="653.9" font-size="27" fill="#15803d" font-weight="bold">Modularity</text>
+<text x="963.5" y="681.1" font-size="18" fill="#15803d">Modules</text>
+<text x="1077.1" y="620.3" font-size="18" fill="#15803d">Near-decomposability</text>
+<text x="1127.5" y="646.4" font-size="18" fill="#15803d">Separability</text>
+<text x="868.3" y="541.6" font-size="18" fill="#15803d">Recapitulation theory</text>
+<text x="898.4" y="620.3" font-size="18" fill="#15803d">Strong foundations</text>
+<text x="939.3" y="480.8" font-size="18" fill="#15803d">Hierarchy of needs</text>
+<text x="825.3" y="219.4" font-size="46" fill="#475569" font-weight="bold">Robustness vs Prediction</text>
+<text x="835.8" y="134.5" font-size="27" fill="#475569" font-weight="bold">Robustness</text>
+<text x="653.5" y="256.5" font-size="27" fill="#475569" font-weight="bold">Predictive power</text>
+<text x="727.8" y="169.1" font-size="27" fill="#475569" font-weight="bold">Trade-offs &amp; extremes</text>
+<text x="928.4" y="316.2" font-size="27" fill="#475569" font-weight="bold">Complexity</text>
+<text x="915.1" y="100.9" font-size="18" fill="#475569">Model simplicity</text>
+<text x="1070.7" y="170.2" font-size="18" fill="#475569">Internal inconsistency</text>
+<text x="756.5" y="100.9" font-size="18" fill="#475569">Tautological models</text>
+<text x="926.9" y="169.1" font-size="27" fill="#475569" font-weight="bold">Chaos</text>
+<text x="835.8" y="74.8" font-size="18" fill="#475569">Non-chaotic systems</text>
+<text x="808.6" y="283.7" font-size="18" fill="#475569">Entropy</text>
+<text x="366.5" y="280.2" font-size="46" fill="#b91c1c" font-weight="bold">Self-reference</text>
+<text x="327.2" y="337.5" font-size="27" fill="#b91c1c" font-weight="bold">Halting</text>
+<text x="483.5" y="136.0" font-size="27" fill="#b91c1c" font-weight="bold">Fixed points</text>
+<text x="202.4" y="347.2" font-size="18" fill="#b91c1c">Incompleteness</text>
+<text x="514.0" y="163.2" font-size="18" fill="#b91c1c">Singularities</text>
+<text x="457.5" y="309.8" font-size="18" fill="#b91c1c">Fractal runaways</text>
+<text x="438.3" y="231.0" font-size="18" fill="#b91c1c">Loss of predictability</text>
+<text x="344.9" y="204.9" font-size="18" fill="#b91c1c">Under-determined models</text>
+<text x="429.3" y="516.3" font-size="46" fill="#0e7490" font-weight="bold">Biology</text>
+<text x="477.4" y="553.3" font-size="27" fill="#0e7490" font-weight="bold">Psychology</text>
+<text x="288.5" y="531.1" font-size="18" fill="#0e7490">Psychosis</text>
+<text x="493.8" y="580.6" font-size="18" fill="#0e7490">Interop with technology</text>
+<text x="418.3" y="379.2" font-size="27" fill="#0e7490" font-weight="bold">Prokaryota-like</text>
+<text x="414.7" y="466.0" font-size="27" fill="#0e7490" font-weight="bold">Eukaryota-like</text>
+<text x="241.2" y="380.3" font-size="18" fill="#0e7490">Causal isolation</text>
+<text x="382.4" y="432.5" font-size="18" fill="#0e7490">Connectedness to environment</text>
+<text x="343.9" y="406.4" font-size="18" fill="#0e7490">Life cycles</text>
+<text x="454.5" y="406.4" font-size="18" fill="#0e7490">Mutation rate</text>
+<text x="262.4" y="478.7" font-size="18" fill="#0e7490">DNA repair</text>
+<text x="260.4" y="505.0" font-size="18" fill="#0e7490">Body plan rigidity</text>
 </g>
 </svg>
