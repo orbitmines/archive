@@ -98,17 +98,18 @@ def box(x, y, w, h, fill, line, more=""):
     thick = min(small * .035, .8)
     out.append(f'<rect x="{x + thick / 2:.3f}" y="{y + thick / 2:.3f}" width="{w - thick:.3f}" height="{h - thick:.3f}" '
                f'rx="{min(small * .09, 2.2):.3f}" fill="{fill}" stroke="{line}" stroke-width="{thick:.3f}" {more}/>')
-def label(name, x, y, w, h):            # in the free strip at the top
-    size = min(h * .8, 7, w * .5)
-    if size < .5: return
+def label(name, x, y, w, h, most):            # in the free strip at the top
+    size = min(h * .8, most, w * .5)   # never bigger than the name of what is around it
+    if size < .5: return size
     middle = y + h / 2 if h < 11 else y + 5.5
     out.append(f'<g transform="translate({x + size * .15:.3f} {middle - size / 2:.3f}) scale({size / 24:.5f})" fill="none" stroke="{INK}" '
                f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name, "")}</g>')
     letters = min(size * .62, FONT_SIZE)
     title = NAMES.get(name, name)
     if letters > .7 and size * 1.5 + len(title) * letters * .6 < w: out.append(text(x + size * 1.45, middle, title, INK, letters))
+    return size
 
-def draw(name, around, x, y, w, h):
+def draw(name, around, x, y, w, h, most=7):
     fill, line = colors(name, around) if around else (BACKGROUND, INK)
     box(x, y, w, h, fill, AMBER if name == AGAIN else line)
     edge = min(min(w, h) * .05, 1.8)
@@ -119,6 +120,10 @@ def draw(name, around, x, y, w, h):
     if used > 1.001: sys.exit(f"Does not fit in {name}: lower EASE or put less in it")
     free = (1 - used) / max(len(sizes), 1) * .55
     if direction == "up": free = min(free, .035)
+    solid = [(a, b) for c, a, b in sizes if not isinstance(c, tuple)]
+    top = 1 - (sum(b for _, b in solid) + free * len(solid) if direction == "up" else solid[0][1] if solid else 0)
+    beside = 1 - max((a for c, a, _ in sizes if isinstance(c, tuple)), default=0) if direction == "up" else sizes[0][1]
+    size = label(name, x, y, beside * w, top * h, most)
     at = 0
     for child, a, b in sizes:
         cw, ch = a * w, b * h
@@ -130,10 +135,7 @@ def draw(name, around, x, y, w, h):
             thick = min(min(cw, ch) * .03, .5)
             out.append(f'<rect x="{x + w - cw:.3f}" y="{cy:.3f}" width="{cw:.3f}" height="{ch:.3f}" rx="{min(min(cw, ch) * .09, 2.2):.3f}" fill="none" '
                        f'stroke="{DIM}" stroke-width="{thick:.3f}" stroke-dasharray="{thick * 3.5:.3f}"/>')
-        else: draw(child, name, cx, cy, cw, ch)
-    solid = [(a, b) for c, a, b in sizes if not isinstance(c, tuple)]
-    top = 1 - (sum(b for _, b in solid) + free * len(solid) if direction == "up" else solid[0][1] if solid else 0)
-    label(name, x, y, w if direction == "up" else sizes[0][1] * w, top * h)
+        else: draw(child, name, cx, cy, cw, ch, size * .9)
 
 W, H = SIZE
 draw(OUTER, None, 0, 0, W, H)
