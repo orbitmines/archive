@@ -13,14 +13,6 @@ Ray takes x steps to cross x density, what if it's a probabiltiy , or needsw to 
 
 Average of blackhole measurement should increase still with the 5% (ndg)
 
-
-deprecated keyword
-
-
-Many on one node meaning higher eneergy, they still explroe the paths, but are more likely to explore a larger away path thus we preceive that as higher amplitude.
-
-A pure + create a 'random'/ossiclating -/+ again.
-
 Photon, only existance of -+ at each direction. (or none).
 
 "single absorbed, many get through." - space isnt passed if there isnt another - behind it.
