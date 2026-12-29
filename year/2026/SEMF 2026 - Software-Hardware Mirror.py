@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Draws software/hardware as a mirror that repeats: .svg, plus .pdf and .png if Chrome is there.
 
-A box is not a layer but a pair, "A in B": A simulated in terms of B.
+A box is one step, "A in B": A running directly in B. The next box always continues with the same layer:
 
-    right:  cost(A in B) = log10(how many times slower than the real A)
-    up:     cost(B in A), the same the other way round
+    above the diagonal:  Computer in Physics -> Language in Computer -> Minecraft in Language -> ...
+    below, mirrored:     Physics in Computer -> Computer in Language -> Language in Minecraft -> ...
 
-Above the diagonal A is the software of the two, below it the hardware, and "B in A" is always the
-mirror image of "A in B". Costs add up through the layers. So going from a layer, through others, back
-to that same layer is always the same step along the diagonal, wherever you start: the amber arrows.
-After it everything repeats, one level deeper, without ever closing.
+Where a box is, is everything up to there added up, from the start:
+
+    right:  all the way in, log10(how many times slower): Minecraft in Language in Computer in Physics,
+            or in the mirror image Physics in Computer in Language in Minecraft
+    up:     the way back, the same chain the other way round
+
+Going from a layer, through others, back to that same layer is always the same step along the
+diagonal, wherever you start: the amber arrows. After it everything repeats, one level deeper.
 """
 import base64, math, shutil, subprocess, sys, tempfile
 from html import escape
@@ -17,24 +21,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve()
 
-# (A, B): cost of simulating A directly in B, in powers of ten. Rough estimates: change or add any.
-# Pairs that are not here are worked out through the layers in between.
-COST = {
-    ("Biology", "Physics"): 0,          # it just runs
-    ("Computer", "Physics"): 0,         # it just runs
-    ("Physics", "Computer"): 11,        # atoms: around a microsecond a day
-    ("Language", "Computer"): 2,        # an interpreter
-    ("Computer", "Language"): 2,        # an emulator
-    ("Minecraft", "Language"): 0,       # it just runs
-    ("Computer", "Minecraft"): 5,       # redstone on a sped-up server: 10 000 steps a second or so, instead of a billion
-    ("Computer", "Biology"): 10,        # a person calculating by hand
-    ("Biology", "Computer"): 3,         # a brain, neuron by neuron
+# (A, B): what the step from B to A adds, in powers of ten: (slowdown of A in B, slowdown of B in A).
+# Rough estimates: change or add any.
+STEP = {
+    ("Computer", "Physics"): (0, 11),   # just runs; atoms: around a microsecond a day
+    ("Biology", "Physics"): (0, 21),    # just runs; a person calculating atoms by hand
+    ("Language", "Computer"): (2, 2),   # an interpreter; an emulator
+    ("Minecraft", "Language"): (0, 3),  # just runs; built out of blocks, on a sped-up server
+    ("Computer", "Minecraft"): (5, 2),  # the same blocks; an interpreter
 }
-BASE = "Physics"                        # everything on the outside is in this
+BASE = "Physics"                        # where the outside starts
 CYCLE = ["Computer", "Language", "Minecraft"]   # one in the other, and then the first again, in the last
 BESIDE = ["Biology"]                    # also directly in the base, not part of the cycle
 # any other layer: (in what, right, up). Only the place it branches off means something.
-OTHER = [("Physics", 0, 7.6), ("Minecraft", 2, 19.2), ("Biology", 2.8, 23.2)]
+OTHER = [("Minecraft", 2, 19.2), ("Biology", 2.8, 23.2)]
 NAMES = {"Language": "Programming language"}    # longer names for the list below
 ANY = "any other layer"
 
@@ -79,33 +79,38 @@ def head(tip, way, size, color):        # arrow head
     bx, by, w = x - u * size, y - v * size, size * .55
     return f'<path d="M{x:.2f} {y:.2f}L{bx - v * w:.2f} {by + u * w:.2f}L{bx + v * w:.2f} {by - u * w:.2f}Z" fill="{color}"/>'
 
-# --- cheapest way to simulate everything in everything
-names = list(dict.fromkeys(n for pair in COST for n in pair))
-cost = {(a, b): 0 if a == b else COST.get((a, b), math.inf) for a in names for b in names}
-for via in names:
-    for a in names:
-        for b in names: cost[a, b] = min(cost[a, b], cost[a, via] + cost[via, b])
-def at(a, b):
-    if math.inf in (cost[a, b], cost[b, a]): sys.exit(f"No chain of costs in both directions for: {a}, {b}")
-    return cost[a, b], cost[b, a]
-first, last = CYCLE[0], CYCLE[-1]
-once = sum(at(last, first))             # once through all layers, back to the same one
-if once <= 0: sys.exit("The cycle has to cost something, or it never moves")
-add = lambda p, d: (p[0] + d, p[1] + d)
+# --- follow the steps
+def step(a, b):
+    if (a, b) not in STEP: sys.exit(f"STEP has nothing for: {a} in {b}")
+    return STEP[a, b]
+add = lambda p, d: (p[0] + d[0], p[1] + d[1])
 flip = lambda p: (p[1], p[0])
+def follow(start, at, layers):          # [(position, what, in what)], every layer in the one before it
+    made = []
+    for n in layers:
+        at = add(at, step(n, start))
+        made.append((at, n, start))
+        start = n
+    return made
+last = CYCLE[-1]
+around = follow(last, (0, 0), CYCLE)    # once through all layers, back to the same one
+once, other_way = around[-1][0]
+if once != other_way or once <= 0: sys.exit(f"Once around has to cost the same both ways, but is {once} and {other_way}")
 
-boxes, climb, beads = {}, [(0, 0)], []  # position -> pair
-for k in range(math.ceil(SIZE / once) + 1):
-    for n in CYCLE:                     # the outside: everything in the base
-        climb.append(add(at(n, BASE), k * once))
-        boxes[climb[-1]] = (n, BASE)
-    side = [add(at(n, first), k * once) for n in CYCLE[1:]]     # along the diagonal: in each other
-    for n, p in zip(CYCLE[1:], side): boxes[p] = (n, first)
-    boxes[add((0, 0), (k + 1) * once)] = (last, last)
-    beads.append([add((0, 0), k * once), *side, add((0, 0), (k + 1) * once)])
-for n in BESIDE: boxes[at(n, BASE)] = (n, BASE)
+rounds = math.ceil(SIZE / once) + 1
+outside = follow(BASE, (0, 0), CYCLE * rounds)
+boxes, meet, beads = {p: (a, b) for p, a, b in outside}, [], []     # position -> pair
+climb = [(0, 0), *boxes]
+for k in range(rounds):                 # along the diagonal: the layers in each other
+    here = [(add(p, (k * once,) * 2), a, b) for p, a, b in around]
+    for p, a, b in here[:-1]: boxes[p] = (a, b)
+    meet.append(here[-1])               # both sides end in the same place
+    beads.append([flip(p) for p in [(k * once,) * 2, *(p for p, *_ in here)]])
+place = {BASE: (0, 0)}
+for p, a, _ in outside: place.setdefault(a, p)
+for n in BESIDE: place[n] = step(n, BASE); boxes[place[n]] = (n, BASE)
 for n, x, y in OTHER: boxes[x, y] = (ANY, n)
-boxes.update({flip(p): (b, a) for p, (a, b) in list(boxes.items()) if p[0] != p[1]})
+boxes.update({flip(p): (b, a) for p, (a, b) in list(boxes.items())})
 
 X, Y = lambda v: v * SCALE, lambda v: -v * SCALE
 lo, hi = -EDGE * SCALE, SIZE * SCALE
@@ -131,8 +136,7 @@ def side(name, half):                   # the lines from box to box, on both sid
             made += [gradient(f"{name}{i}{m}", a, b, [(0, shade(a)), (1, shade(b))]),
                      f'<path d="M{X(a[0])} {Y(a[1])}L{X(b[0])} {Y(b[1])}" stroke="url(#{name}{i}{m})" stroke-width="1.1" stroke-linecap="round"/>']
     return made
-def again(p):                           # one step deeper, to the same pair
-    gap = BOX[1] / 2 + 1.1              # from the edge of one box to the edge of the next
+def again(p, gap=BOX[1] / 2 + 1.1):                           # one step deeper, to the same pair
     x, y, x2, y2 = X(p[0]), Y(p[1]), X(p[0] + once) - gap, Y(p[1] + once) + gap
     return [f'<path d="M{x} {y}L{x2 - 1.5} {y2 + 1.5}" stroke="{AMBER}" stroke-width="1.1"/>', head((x2, y2), (.7071, -.7071), 3.2, AMBER)]
 
@@ -143,9 +147,9 @@ out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}mm" height="{he
 <rect x="{left}" y="{top}" width="{WIDTH}" height="{height}" fill="{BACKGROUND}"/>
 <path d="M{lo} {-hi}V{-lo}H{hi}" fill="none" stroke="#dce0e5" stroke-width=".4"/>''']
 power = lambda v: "10" + str(v).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")) + "×"
-for v, words in [*((v, power(v)) for v in range(0, SIZE, 10)), (5, "A in B"), (15, "slowdown")]:
+for v, words in [*((v, power(v)) for v in range(0, SIZE, 10)), (5, "slowdown"), (15, "all the way in")]:
     out += [text(X(v), -lo + 4, words, DIM, SMALL),
-            text(0, 0, "B in A" if v == 5 else words, DIM, SMALL, more=f'transform="translate({lo - 4} {Y(v)}) rotate(-90)"')]
+            text(0, 0, {15: "the way back"}.get(v, words), DIM, SMALL, more=f'transform="translate({lo - 4} {Y(v)}) rotate(-90)"')]
 
 out.append('<g mask="url(#open)">')
 out += area("outside", climb, TINT[0])
@@ -155,19 +159,18 @@ for x, y, word, color in ((6, 14.4, "software", SOFTWARE), (13.6, 5, "hardware",
     out.append(f'<text x="{X(x):.2f}" y="{Y(y):.2f}" font-size="5.4" fill="{color}" text-anchor="middle">{word}</text>')
 # next to it: around the outside, straight out of the base
 for n in BESIDE:
-    x, y = at(n, BASE)
+    x, y = place[n]
     for a, b, c, d, color in ((-3, y * .3, -3, y * .7, SOFTWARE), (y * .3, -3, y * .7, -3, HARDWARE)):
         ex, ey = (x, y) if color == SOFTWARE else (y, x)
         out.append(f'<path d="M0 0C{X(a)} {Y(b)} {X(c)} {Y(d)} {X(ex)} {Y(ey)}" fill="none" stroke="{color}" stroke-width="1.1"/>')
 for n, x, y in OTHER:
-    if n == BASE: continue              # lies on the line already
-    p = at(n, BASE)
+    p = place[n]
     for a, b in ((p, (x, y)), (flip(p), (y, x))):
         out.append(f'<path d="M{X(a[0])} {Y(a[1])}L{X(b[0])} {Y(b[1])}" stroke="{shade(a)}" stroke-width=".7" stroke-dasharray="1.5 1.2"/>')
 out += side("climb", climb)
 for k, half in enumerate(beads): out += side(f"line{k}-", half)
-for k in range(len(beads)): out += again((k * once,) * 2)
-p = at(last, BASE)
+for k in range(len(beads)): out += again((k * once,) * 2, BOX[1] * .86 + 1.1)
+p = place[last]
 out += again(p) + again(flip(p))
 out.append(f'<circle cx="0" cy="0" r="1.9" fill="{BACKGROUND}" stroke="{AMBER}" stroke-width="1.1"/>')
 for (px, py), (a, b) in boxes.items():
@@ -177,6 +180,12 @@ for (px, py), (a, b) in boxes.items():
     out += [f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{h / 2}" fill="{BACKGROUND}" stroke="{AMBER if a == b else shade((px, py))}" '
             f'stroke-width="{.6 if other else STROKE}" {'stroke-dasharray="1.5 1.2"' if other else ""}/>',
             text(x, y, "in", DIM, 2), icon(a, x - w / 4 - .4, y, 4.4), icon(b, x + w / 4 + .4, y, 4.4)]
+for (px, py), a, b in meet:             # on the diagonal: a box and its mirror image, in one
+    if px > FADE[1]: continue
+    x, y, w, h = X(px), Y(py), BOX[0], BOX[1] * 1.72
+    out.append(f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{BOX[1] / 2}" fill="{BACKGROUND}" stroke="{AMBER}" stroke-width="{STROKE}"/>')
+    for (c, d), dy in (((b, a), -h * .225), ((a, b), h * .225)):
+        out += [text(x, y + dy, "in", DIM, 2), icon(c, x - w / 4 - .4, y + dy, 4.4), icon(d, x + w / 4 + .4, y + dy, 4.4)]
 out.append("</g>")
 
 # the names, once
