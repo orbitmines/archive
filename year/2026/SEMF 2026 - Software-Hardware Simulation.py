@@ -7,8 +7,8 @@ A point is not a layer but a pair, "A in B": A simulated in terms of B.
     up:     cost(B in A), the same the other way round
 
 Near the corner both are easy: close together. Above the diagonal A is the software of the two, below
-it the hardware, on it neither. Costs add up through layers in between, so going from A through B back
-to A is adding two arrows: that loop always ends on the diagonal.
+it the hardware. "B in A" is always the mirror image of "A in B". Costs add up, so going from A through
+B back to A is adding the two: that lands on the diagonal, and both ways round together are a loop.
 """
 import base64, math, shutil, subprocess, sys, tempfile
 from html import escape
@@ -29,16 +29,13 @@ COST = {
     ("Computer", "Biology"): 10,        # a person calculating by hand
     ("Biology", "Computer"): 3,         # a brain, neuron by neuron
 }
-# what to draw: (A, B) and where its name goes from the middle of the point: right, up, alignment
-POINTS = {
-    ("Language", "Computer"): (-4, 6, "start"),
-    ("Minecraft", "Computer"): (3, -6, "start"),
-    ("Computer", "Minecraft"): (9.8, 0, "start"),
-    ("Physics", "Computer"): (9.8, 0, "start"),
-    ("Physics", "Minecraft"): (8.5, 6, "end"),
-    ("Biology", "Physics"): (9.8, 0, "start"),
-}
-LOOP = ("Minecraft", "Computer")        # self-reference: the first, through the second, back in itself
+# the loops to draw: (A, B) gives "A in B", its mirror image "B in A", and "A in A" through B
+LOOPS = [
+    ("Minecraft", "Computer"),
+    ("Biology", "Language"),
+    ("Physics", "Minecraft"),
+]
+NAMES = {"Language": "Programming language"}    # longer names for the list below
 
 # drawn inside a point, as lines on a 24 x 24 grid; a layer without one just gets no icon
 ICONS = {
@@ -54,8 +51,8 @@ BACKGROUND, INK, DIM = "#ffffff", "#1c2127", "#5f6b7c"
 HARDWARE, SOFTWARE, AMBER = "#1c2127", "#2d72d2", "#f0b429"
 
 # all in millimetres
-SCALE, EDGE = 5, 1.5                    # length of one power of ten, space around the points (powers of ten)
-GRAIN, FAINT = 3.2, .38                 # distance between background dots, their strength
+SCALE, EDGE = 5, 2.4                    # length of one power of ten, space around the points (powers of ten)
+FULL = .3                               # where the background reaches full colour: 0 corner, .5 diagonal
 PNG_SCALE, PAD = 27.2, 2                # pixels per mm, edge around everything
 FONT_SIZE, SMALL, ICON = 2.8, 2.8, 5
 BOX, STROKE = (17, 7.4), .7             # size of a point, line thickness
@@ -85,63 +82,60 @@ cost = {(a, b): 0 if a == b else COST.get((a, b), math.inf) for a in names for b
 for via in names:
     for a in names:
         for b in names: cost[a, b] = min(cost[a, b], cost[a, via] + cost[via, b])
-where = {(a, b): (cost[a, b], cost[b, a]) for a, b in POINTS}
-lost = [f"{a} in {b}" for (a, b), at in where.items() if math.inf in at]
-if lost: sys.exit("No chain of costs in both directions for: " + ", ".join(lost))
-points = {pair: (at, name) for (pair, at), name in zip(where.items(), POINTS.values())}
-if LOOP:
-    a, b = LOOP
+points, loops = {}, []
+for a, b in LOOPS:
     there, back = cost[a, b], cost[b, a]
-    points[a, a] = ((there + back,) * 2, (0, 6, "middle"))
+    if math.inf in (there, back): sys.exit(f"No chain of costs in both directions for: {a}, {b}")
+    points |= {(a, b): (there, back), (b, a): (back, there), (a, a): (there + back,) * 2}
+    loops.append([(0, 0), (min(there, back), max(there, back)), (there + back,) * 2, (max(there, back), min(there, back))])
 
-size = max(max(at) for at, _ in points.values()) + EDGE
+size = max(max(at) for at in points.values()) + EDGE
 X, Y = lambda v: v * SCALE, lambda v: -v * SCALE
 lo, hi = -EDGE * SCALE, size * SCALE
 left, top = lo - 6 - PAD, -hi - PAD
-WIDTH, height = round(hi + PAD - left, 2), round(-lo + 11 + PAD - top, 2)
-out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}mm" height="{height}mm" viewBox="{left} {top} {WIDTH} {height}">
-<defs><style>{face} text{{font-family:'JetBrainsMono','JetBrains Mono',monospace}}</style></defs>
-<rect x="{left}" y="{top}" width="{WIDTH}" height="{height}" fill="{BACKGROUND}"/>''']
+WIDTH, height = round(hi + PAD - left, 2), round(-lo + 20 + PAD - top, 2)
+def icon(name, x, y):
+    if name not in ICONS: return ""
+    return (f'<g transform="translate({x - ICON / 2:.2f} {y - ICON / 2:.2f}) scale({ICON / 24:.4f})" fill="none" stroke="{INK}" '
+            f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>')
 
-# the space: software on one side of the diagonal, hardware on the other
-steps = int((hi - lo) / GRAIN)
-for i in range(steps + 1):
-    for j in range(steps + 1):
-        x, y = lo + i * (hi - lo) / steps, lo + j * (hi - lo) / steps
-        lean = (y - x) / (hi - lo)
-        color = mix(BACKGROUND, SOFTWARE if lean > 0 else HARDWARE, FAINT * (.25 + .75 * min(abs(lean) * 1.6, 1)))
-        out.append(f'<circle cx="{x:.2f}" cy="{-y:.2f}" r=".42" fill="{color}"/>')
-out.append(f'<path d="M{lo} {-lo}L{hi} {-hi}" stroke="{DIM}" stroke-width=".3" stroke-dasharray="1.2 1.2"/>')
+out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}mm" height="{height}mm" viewBox="{left} {top} {WIDTH} {height}">
+<defs><style>{face} text{{font-family:'JetBrainsMono','JetBrains Mono',monospace}}</style>
+<linearGradient id="space" gradientUnits="userSpaceOnUse" x1="{lo}" y1="{-hi}" x2="{hi}" y2="{-lo}"><stop offset="{FULL}" stop-color="{SOFTWARE}"/>
+<stop offset=".5" stop-color="#fff"/><stop offset="{1 - FULL}" stop-color="{HARDWARE}"/></linearGradient></defs>
+<rect x="{left}" y="{top}" width="{WIDTH}" height="{height}" fill="{BACKGROUND}"/>
+<rect x="{lo}" y="{-hi}" width="{hi - lo}" height="{hi - lo}" rx="2" fill="url(#space)"/>
+<path d="M{lo} {-lo}L{hi} {-hi}" stroke="{DIM}" stroke-width=".3" stroke-dasharray="1.2 1.2"/>''']
 power = lambda v: "10" + str(v).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")) + "×"
 for v in range(0, int(size) + 1, 10):
     out += [text(X(v), -lo + 4, power(v), DIM, SMALL),
             text(0, 0, power(v), DIM, SMALL, more=f'transform="translate({lo - 4} {Y(v)}) rotate(-90)"')]
-out += [text(hi / 2, -lo + 9, "slowdown of A in B", DIM, SMALL),
-        text(0, 0, "slowdown of B in A", DIM, SMALL, more=f'transform="translate({lo - 4} {Y(15 if size > 20 else size / 2)}) rotate(-90)"'),
-        text(hi - 2, -hi / 3, "A is hardware", HARDWARE, 3.8, "end"), text(hi / 3, -hi + 14, "A is software", SOFTWARE, 3.8, "start")]
+out += [text(X(5), -lo + 4, "A in B", DIM, SMALL), text(X(15), -lo + 4, "slowdown", DIM, SMALL),
+        text(0, 0, "B in A", DIM, SMALL, more=f'transform="translate({lo - 4} {Y(5)}) rotate(-90)"'),
+        text(0, 0, "slowdown", DIM, SMALL, more=f'transform="translate({lo - 4} {Y(15)}) rotate(-90)"')]
+for x, y, word in ((.33, .7, "software"), (.7, .33, "hardware")):
+    out.append(f'<text x="{hi * x:.2f}" y="{-hi * y:.2f}" font-size="5.4" fill="#fff" text-anchor="middle">{word}</text>')
 
-if LOOP:                                # there and back, and the other way round: together a loop
-    end = there + back
-    corners = [(0, 0), (there, back), (end, end), (back, there)]
+for corners in loops:
     out.append('<path d="M' + "L".join(f"{X(x)} {Y(y)}" for x, y in corners) + f'Z" fill="none" stroke="{AMBER}" stroke-width="1" stroke-linejoin="round"/>')
     for (x1, y1), (x2, y2) in zip(corners, corners[1:] + corners[:1]):
         d = math.hypot(x2 - x1, y2 - y1)
-        u, v = (x2 - x1) / d, (y1 - y2) / d
-        out.append(head((X(x1 + (x2 - x1) * .55), Y(y1 + (y2 - y1) * .55)), (u, v), 3, AMBER))
-    out.append(f'<circle cx="0" cy="0" r="1.7" fill="{BACKGROUND}" stroke="{AMBER}" stroke-width="1"/>')
+        out.append(head((X(x1 + (x2 - x1) * .55), Y(y1 + (y2 - y1) * .55)), ((x2 - x1) / d, (y1 - y2) / d), 3, AMBER))
+out.append(f'<circle cx="0" cy="0" r="1.7" fill="{BACKGROUND}" stroke="{AMBER}" stroke-width="1"/>')
+for (a, b), (x, y) in points.items():
+    x, y, (w, h) = X(x), Y(y), BOX
+    out += [f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{h / 2}" fill="{BACKGROUND}" stroke="{AMBER if a == b else INK}" stroke-width="{STROKE}"/>',
+            icon(a, x - w / 4 - .3, y), icon(b, x + w / 4 + .3, y), text(x, y, "in", DIM, 2.2)]
 
-for (a, b), ((x, y), (dx, dy, anchor)) in points.items():      # names first, so they never cover a point
-    out.append(text(X(x) + dx, Y(y) - dy, f"{a} in {b}", INK, FONT_SIZE, anchor))
-for (a, b), ((x, y), _) in points.items():
-    x, y = X(x), Y(y)
-    w, h = BOX
-    out.append(f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{h / 2}" fill="{BACKGROUND}" stroke="{AMBER if a == b else INK}" stroke-width="{STROKE}"/>')
-    for name, cx in ((a, x - w / 4 - .3), (b, x + w / 4 + .3)):
-        if name in ICONS:
-            out.append(f'<g transform="translate({cx - ICON / 2:.2f} {y - ICON / 2:.2f}) scale({ICON / 24:.4f})" fill="none" stroke="{INK}" '
-                       f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>')
-    out.append(text(x, y, "in", DIM, 2.2))
-    print(f"{a} in {b}: 10^{cost[a, b] if a != b else there + back}, {b} in {a}: 10^{cost[b, a] if a != b else there + back}")
+# the names, once
+CHAR, shown = FONT_SIZE * .6, list(dict.fromkeys(n for pair in LOOPS for n in pair))
+wide = [ICON + 1.5 + len(NAMES.get(n, n)) * CHAR for n in shown]
+gap = (hi - lo - sum(wide)) / max(len(shown) - 1, 1)
+x = lo
+for name, w in zip(shown, wide):
+    out += [icon(name, x + ICON / 2, -lo + 14), text(x + ICON + 1.5, -lo + 14, NAMES.get(name, name), INK, FONT_SIZE, "start")]
+    x += w + gap
+for (a, b), (x, y) in points.items(): print(f"{a} in {b}: 10^{x}")
 out.append("</svg>")
 
 svg = HERE.with_suffix(".svg")
