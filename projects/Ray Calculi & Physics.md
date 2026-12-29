@@ -21,3 +21,4 @@ A perfect magnet would be maximally resistant to gravity in this setting 🤔
 
 Prediction: space contracts when two gravitational waves meet.
 
+focussing beams in some space, then having it unfold weay to create pocket space?
