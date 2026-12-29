@@ -45,7 +45,7 @@ BACKGROUND, INK, DIM = "#ffffff", "#1c2127", "#5f6b7c"
 HARDWARE, NEITHER, SOFTWARE, AMBER = "#1c2127", "#cfd5de", "#2d72d2", "#f0b429"
 
 # all in millimetres
-SCALE, APART = 5.6, 27                  # one power of ten along the lines, and the space between them
+SCALE, APART = 5.6, 32                  # one power of ten along the lines, and the space between them
 WIDE, GLOW = .26, .34                   # width of a lobe relative to its length, and its strength
 LINE, NODE, STROKE = 2.4, 4.6, 1.4      # line, radius of a node, its ring
 RUNS_ON = (24, 26)                      # how far the lines go on before the first and after the last layer
@@ -67,16 +67,91 @@ def step(a, b):
     if (a, b) not in STEP: sys.exit(f"STEP has nothing for: {a} in {b}")
     return STEP[a, b]
 def colors(lean):                       # below, in the middle, above
-    left, bottom = at(start, edge[0] - 4)[0], -at(start, edge[1] + 4)[1]
+    low, high = (HARDWARE, SOFTWARE) if lean >= 0 else (SOFTWARE, HARDWARE)
+    return mix(NEITHER, low, abs(lean)), NEITHER, mix(NEITHER, high, abs(lean))
+R = math.sqrt(.5)
+def at(along, off=0): return (along - off) * R, -(along + off) * R      # off: to the upper left
+def word(p, s, size, color, anchor="middle", more=""):
+    return f'<text x="{p[0]:.2f}" y="{p[1] + size * .35:.2f}" font-size="{size}" fill="{color}" text-anchor="{anchor}" {more}>{escape(s)}</text>'
+def grade(name, a, b, stops):
+    (x1, y1), (x2, y2) = at(a), at(b)
+    return (f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}">'
+            + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + "</linearGradient>")
+power = lambda v: "10" + str(v).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")) + "×"
+
+under, over, nodes, count = [], [], [], 0
+def part(a, b, off, lean, seen=(1, 1, 1)):      # seen: how visible at the start, in the middle and at the end; one step: a lobe, with the line through it
+    global count
+    count += 1
+    (x, y), long, stops = at((a + b) / 2, off), (b - a) / 2, [(o, f'{c}" stop-opacity="{v}') for o, c, v in zip((0, .5, 1), colors(lean), seen)]
+    under.append(f'<linearGradient id="lobe{count}">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + "</linearGradient>"
+                 + f'<ellipse rx="{long:.2f}" ry="{long * WIDE:.2f}" transform="translate({x:.2f} {y:.2f}) rotate(-45)" fill="url(#lobe{count})" fill-opacity="{GLOW}"/>')
+    (x1, y1), (x2, y2) = at(a, off), at(b, off)
+    over.append(grade(f"step{count}", a, b, stops) + f'<path d="M{x1:.2f} {y1:.2f}L{x2:.2f} {y2:.2f}" stroke="url(#step{count})" stroke-width="{LINE}"/>')
+def lean(a, b):
+    up, down = step(a, b)
+    if up + down <= 0: sys.exit(f"{a} in {b}: at least one direction has to cost something")
+    return (down - up) / (up + down)
+def after(name): return CYCLE[(CYCLE.index(name) + 1) % len(CYCLE)] if name in CYCLE else CYCLE[0]
+def row(first, inside, off):            # one line, from one layer
+    global count
+    name, place, before = first, 0, lean(first, inside) if (first, inside) in STEP else 1
+    part(-2 * RUNS_ON[0], 0, off, before, (0, 0, 1))
+    x, y = at(-RUNS_ON[0] * .55, off - 7)
+    nodes.append(word((x, y + 2), inside, LABEL * .8, DIM, "start"))
+    while True:
+        up = after(name)
+        now, long = lean(up, name), sum(step(up, name))
+        count += 1
+        x, y = at(place * SCALE, off)
+        r, own = NODE * (1.2 if place == 0 else 1), name == first
+        size = r * 1.2
+        if own: nodes.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r + 1.6:.2f}" fill="{BACKGROUND}" stroke="{AMBER}" stroke-width=".9"/>')
+        nodes.extend([grade(f"node{count}", place * SCALE - r, place * SCALE + r, [(.3, colors(before)[2]), (.7, colors(now)[0])]),    # to what is below, to what is above
+                      f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{BACKGROUND}" stroke="url(#node{count})" stroke-width="{STROKE}"/>',
+                      f'<g transform="translate({x - size / 2:.2f} {y - size / 2:.2f}) scale({size / 24:.4f})" fill="none" stroke="{INK}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name, "")}</g>',
+                      word((x + r + (3 if own else 2.2), y + 1.4), name, LABEL * (1.2 if place == 0 else 1), INK, "start")])
+        if place >= UNTIL: break
+        part(place * SCALE, (place + long) * SCALE, off, now)
+        name, place, before = up, place + long, now
+    part(place * SCALE, place * SCALE + max(long * SCALE, RUNS_ON[1]), off, now, (1, .5, 0))
+    return place * SCALE
+ends = [row(*line, (len(ABOVE) - k) * APART) for k, line in enumerate(ABOVE)] + [row(*line, -(k + 1) * APART) for k, line in enumerate(BELOW)]
+
+# the arrow between them, which is the axis
+power = lambda v: "10" + str(v).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")) + "×"
+first, final, words = -12, max(ends) + 12, []
+edge = len(ABOVE) * APART + 8, -len(BELOW) * APART - 8
+for v in range(0, UNTIL + 3, 10):       # the same distance on every line
+    (x1, y1), (x2, y2) = at(v * SCALE, edge[0]), at(v * SCALE, edge[1])
+    under.insert(0, f'<path d="M{x1:.2f} {y1:.2f}L{x2:.2f} {y2:.2f}" stroke="#dce0e5" stroke-width=".35"/>')
+def along(spot, s, size, color):
+    x, y = at(spot)
+    return f'<text transform="translate({x:.2f} {y:.2f}) rotate(-45)" y="{size * .33:.2f}" font-size="{size}" fill="{color}" text-anchor="middle">{s}</text>'
+marks = [(v * SCALE, power(v), NUMBER, DIM) for v in range(0, UNTIL + 3, 10)] + [
+    (5 * SCALE, "hardware", BIG, HARDWARE), (15 * SCALE, "slowdown", NUMBER * 1.15, DIM), (25 * SCALE, "software", BIG, SOFTWARE)]
+words.append(grade("axis", first, final, [(0, HARDWARE), (.5, NEITHER), (1, SOFTWARE)]))
+cursor = first + 3
+for spot, s, size, color in [*sorted(marks), (final - 3, "", 0, "")]:
+    half = len(s) * size * .3 + (1.6 if s else 0)
+    if spot - half > cursor:
+        (x1, y1), (x2, y2) = at(cursor), at(spot - half)
+        words.append(f'<path d="M{x1:.2f} {y1:.2f}L{x2:.2f} {y2:.2f}" stroke="url(#axis)" stroke-width="1.1"/>')
+    if s: words.append(along(spot, s, size, color))
+    cursor = spot + half
+for tip, way, color in ((first, -1, HARDWARE), (final, 1, SOFTWARE)):
+    corners = [at(tip), at(tip - way * 4.4, 2.4), at(tip - way * 4.4, -2.4)]
+    words.append('<path d="M' + "L".join(f"{u:.2f} {v:.2f}" for u, v in corners) + f'Z" fill="{color}"/>')
+
+start, end = -RUNS_ON[0], max(ends) + RUNS_ON[1]
+left, bottom = at(start, edge[0] - 4)[0], -at(start, edge[1] + 4)[1]
 right, top = at(end, edge[1] + 4)[0], -at(end, edge[0] - 4)[1]
 low, high = left, top
 WIDTH, height = round(right - left, 2), round(top - bottom, 2)
-fade = [(0, "#000"), (RUNS_ON[0] * .85 / (end - start), "#fff"), (1 - RUNS_ON[1] * .8 / (end - start), "#fff"), (1, "#000")]
 out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}mm" height="{height}mm" viewBox="{low:.2f} {-high:.2f} {WIDTH} {height}">
-<defs><style>{face} text{{font-family:'JetBrainsMono','JetBrains Mono',monospace}}</style>{grade("fades", start, end, fade)}
-<mask id="ends" maskUnits="userSpaceOnUse" x="{low:.2f}" y="{-high:.2f}" width="{WIDTH}" height="{height}"><rect x="{low:.2f}" y="{-high:.2f}" width="{WIDTH}" height="{height}" fill="url(#fades)"/></mask></defs>
+<defs><style>{face} text{{font-family:'JetBrainsMono','JetBrains Mono',monospace}}</style></defs>
 <rect x="{low:.2f}" y="{-high:.2f}" width="{WIDTH}" height="{height}" fill="{BACKGROUND}"/>
-<g mask="url(#ends)">''', *under, *over, "</g>", *nodes, *words, "</svg>"]
+<g>''', *under, *over, "</g>", *nodes, *words, "</svg>"]
 
 svg = HERE.with_suffix(".svg")
 svg.write_text("\n".join(out) + "\n")
