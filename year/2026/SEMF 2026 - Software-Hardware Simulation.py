@@ -7,8 +7,8 @@ A point is not a layer but a pair, "A in B": A simulated in terms of B.
     up:     cost(B in A), the same the other way round
 
 Near the corner both are easy: close together. Above the diagonal A is the software of the two, below
-it the hardware. "B in A" is always the mirror image of "A in B". Costs add up, so going from A through
-B back to A is adding the two: that lands on the diagonal, and both ways round together are a loop.
+it the hardware. "B in A" is always the mirror image of "A in B". Costs add up, so going up through the
+levels and back down is adding steps: that lands on the diagonal, and both ways round are a loop.
 """
 import base64, math, shutil, subprocess, sys, tempfile
 from html import escape
@@ -25,15 +25,17 @@ COST = {
     ("Language", "Computer"): 2,        # an interpreter
     ("Computer", "Language"): 2,        # an emulator
     ("Minecraft", "Language"): 0,       # it just runs
-    ("Computer", "Minecraft"): 9,       # redstone: about one step a second, instead of a billion
+    ("Computer", "Minecraft"): 5,       # redstone on a sped-up server: 10 000 steps a second or so, instead of a billion
     ("Computer", "Biology"): 10,        # a person calculating by hand
     ("Biology", "Computer"): 3,         # a brain, neuron by neuron
 }
-# the loops to draw: (A, B) gives "A in B", its mirror image "B in A", and "A in A" through B
+# The loops to draw, each from the lowest layer up, one step per level of organization:
+# "Computer in Physics", "Language in Physics", ... then across the diagonal and back down the mirror
+# image. The name after it is what ends up in itself on the diagonal.
 LOOPS = [
-    ("Minecraft", "Computer"),
-    ("Biology", "Language"),
-    ("Physics", "Minecraft"),
+    (["Physics", "Biology"], "Biology"),
+    (["Physics", "Computer", "Language", "Minecraft"], "Physics"),
+    (["Computer", "Language", "Minecraft"], "Minecraft"),
 ]
 NAMES = {"Language": "Programming language"}    # longer names for the list below
 
@@ -51,11 +53,11 @@ BACKGROUND, INK, DIM = "#ffffff", "#1c2127", "#5f6b7c"
 HARDWARE, SOFTWARE, AMBER = "#1c2127", "#2d72d2", "#f0b429"
 
 # all in millimetres
-SCALE, EDGE = 5, 2.4                    # length of one power of ten, space around the points (powers of ten)
+SCALE, EDGE = 5.6, 2.4                    # length of one power of ten, space around the points (powers of ten)
 TINT = .2                               # strength of the gradient inside each loop
 PNG_SCALE, PAD = 27.2, 2                # pixels per mm, edge around everything
 FONT_SIZE, SMALL, ICON = 2.8, 2.8, 5
-BOX, STROKE = (17, 8), .9             # size of a point, line thickness
+BOX, STROKE = (15, 7.6), .9             # size of a point, line thickness
 
 # the website's font, embedded so the .svg looks the same everywhere
 FONT = next((f for p in HERE.parents if (f := p / "orbitmines.com/orbitmines.com/public/fonts/JetBrainsMono-Regular.ttf").exists()), None)
@@ -83,11 +85,15 @@ for via in names:
     for a in names:
         for b in names: cost[a, b] = min(cost[a, b], cost[a, via] + cost[via, b])
 points, loops = {}, []
-for a, b in LOOPS:
-    there, back = cost[a, b], cost[b, a]
-    if math.inf in (there, back): sys.exit(f"No chain of costs in both directions for: {a}, {b}")
-    points |= {(a, b): (there, back), (b, a): (back, there), (a, a): (there + back,) * 2}
-    loops.append([(0, 0), (min(there, back), max(there, back)), (there + back,) * 2, (max(there, back), min(there, back))])
+for (base, *levels), itself in LOOPS:
+    up = [(cost[n, base], cost[base, n]) for n in levels]
+    if any(math.inf in at for at in up): sys.exit(f"No chain of costs in both directions from: {base}")
+    around = (sum(up[-1]),) * 2
+    for n, (x, y) in zip(levels, up):
+        points[n, base] = (x, y)
+        if x != y: points[base, n] = (y, x)
+    points[itself, itself] = around
+    loops.append([(0, 0), *up, around, *((y, x) for x, y in reversed(up))])
 
 size = max(max(at) for at in points.values()) + EDGE
 X, Y = lambda v: v * SCALE, lambda v: -v * SCALE
@@ -111,33 +117,35 @@ out += [text(X(5), -lo + 4, "A in B", DIM, SMALL), text(X(15), -lo + 4, "slowdow
         text(0, 0, "B in A", DIM, SMALL, more=f'transform="translate({lo - 4} {Y(5)}) rotate(-90)"'),
         text(0, 0, "slowdown", DIM, SMALL, more=f'transform="translate({lo - 4} {Y(15)}) rotate(-90)"')]
 MIDDLE = mix(HARDWARE, SOFTWARE, .5)     # on the diagonal: as much one as the other
-order = sorted(loops, key=lambda c: -c[2][0])
+order = sorted(loops, key=lambda c: -max(x for x, _ in c))
+def shade(at): return MIDDLE if at[0] == at[1] else SOFTWARE if at[1] > at[0] else HARDWARE
 def gradient(name, start, end, colors):
     stops = "".join(f'<stop offset="{i / (len(colors) - 1)}" stop-color="{c}"/>' for i, c in enumerate(colors))
     return (f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="{X(start[0])}" y1="{Y(start[1])}" '
             f'x2="{X(end[0])}" y2="{Y(end[1])}">{stops}</linearGradient>')
 for k, corners in enumerate(order):     # between the squares, the biggest loop at the back
-    out += [gradient(f"fill{k}", corners[1], corners[3], [SOFTWARE, HARDWARE]),
+    far = max(corners, key=lambda at: at[1] - at[0])
+    out += [gradient(f"fill{k}", far, far[::-1], [SOFTWARE, HARDWARE]),
             '<path d="M' + "L".join(f"{X(x)} {Y(y)}" for x, y in corners) + f'Z" fill="{BACKGROUND}"/>',
             '<path d="M' + "L".join(f"{X(x)} {Y(y)}" for x, y in corners) + f'Z" fill="url(#fill{k})" fill-opacity="{TINT * (1 + k * .6):.2f}"/>']
 out.append(f'<path d="M{lo} {-lo}L{hi} {-hi}" stroke="{DIM}" stroke-width=".3" stroke-dasharray="1.2 1.2"/>')
-for x, y, word, color in ((.33, .7, "software", SOFTWARE), (.7, .33, "hardware", HARDWARE)):
-    out.append(f'<text x="{hi * x:.2f}" y="{-hi * y:.2f}" font-size="5.4" fill="{color}" text-anchor="middle">{word}</text>')
+for x, y, word, color in ((7.4, 12.6, "software", SOFTWARE), (12.9, 7, "hardware", HARDWARE)):
+    out.append(f'<text x="{X(x):.2f}" y="{Y(y):.2f}" font-size="5.4" fill="{color}" text-anchor="middle">{word}</text>')
 for k, corners in enumerate(order):     # and from square to square
-    shades = [MIDDLE, SOFTWARE, MIDDLE, HARDWARE, MIDDLE]
     for i, (p, q) in enumerate(zip(corners, corners[1:] + corners[:1])):
-        d = math.hypot(q[0] - p[0], q[1] - p[1])
-        out += [gradient(f"side{k}{i}", p, q, shades[i:i + 2]),
-                f'<path d="M{X(p[0])} {Y(p[1])}L{X(q[0])} {Y(q[1])}" stroke="url(#side{k}{i})" stroke-width="1.1"/>',
-                head((X(p[0] + (q[0] - p[0]) * .55), Y(p[1] + (q[1] - p[1]) * .55)), ((q[0] - p[0]) / d, (p[1] - q[1]) / d), 3.2, mix(*shades[i:i + 2], .55))]
+        d, shades = math.hypot(q[0] - p[0], q[1] - p[1]), [shade(p), shade(q)]
+        out += [gradient(f"side{k}{i}", p, q, shades),
+                f'<path d="M{X(p[0])} {Y(p[1])}L{X(q[0])} {Y(q[1])}" stroke="url(#side{k}{i})" stroke-width="1.1"/>']
+        if d * SCALE > 20:              # no room for an arrow on a short step
+            out.append(head((X(p[0] + (q[0] - p[0]) * .55), Y(p[1] + (q[1] - p[1]) * .55)), ((q[0] - p[0]) / d, (p[1] - q[1]) / d), 3.2, mix(*shades, .55)))
 out.append(f'<circle cx="0" cy="0" r="1.7" fill="{BACKGROUND}" stroke="{AMBER}" stroke-width="1"/>')
 for (a, b), (x, y) in points.items():
     x, y, (w, h) = X(x), Y(y), BOX
     out += [f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{h / 2}" fill="{BACKGROUND}" stroke="{AMBER if a == b else SOFTWARE if y < -x else HARDWARE}" stroke-width="{STROKE}"/>',
-            icon(a, x - w / 4 - .3, y), icon(b, x + w / 4 + .3, y), text(x, y, "in", DIM, 2.2)]
+            icon(a, x - w / 4 - .2, y), icon(b, x + w / 4 + .2, y), text(x, y, "in", DIM, 2.2)]
 
 # the names, once
-CHAR, shown = FONT_SIZE * .6, list(dict.fromkeys(n for pair in LOOPS for n in pair))
+CHAR, shown = FONT_SIZE * .6, list(dict.fromkeys(n for chain, _ in LOOPS for n in chain))
 wide = [ICON + 1.5 + len(NAMES.get(n, n)) * CHAR for n in shown]
 gap = (hi - lo - sum(wide)) / max(len(shown) - 1, 1)
 x = lo
