@@ -13,13 +13,6 @@ Ray takes x steps to cross x density, what if it's a probabiltiy , or needsw to 
 
 Average of blackhole measurement should increase still with the 5% (ndg)
 
-Photon, only existance of -+ at each direction. (or none).
-
-"single absorbed, many get through." - space isnt passed if there isnt another - behind it.
-<- - <- - turns around, repls?
-
-Charge: Creation - Annihilation. Positive: More creation, Negative: More annihilation
-
 The annihilation point and creation point are connected through several possible spatial paths.
 Spin could mean:
 > The preferred path between creation and annihilation continuously changes.
