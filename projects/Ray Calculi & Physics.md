@@ -16,9 +16,6 @@ Average of blackhole measurement should increase still with the 5% (ndg)
 
 deprecated keyword
 
-The goal being that this is a physically plausible model. Or rather that's it's a step in the right direction. More likely it is some permutation of the ideas used here which yields something physically plausible.
-
-Is there a physics theory which suggests all boundaries of the universe are expanding and at some distance stars arent formed yet as the primeordeal setup is still active there: and we keep expanding still.
 
 Many on one node meaning higher eneergy, they still explroe the paths, but are more likely to explore a larger away path thus we preceive that as higher amplitude.
 
