@@ -52,10 +52,10 @@ HARDWARE, SOFTWARE, AMBER = "#1c2127", "#2d72d2", "#f0b429"
 
 # all in millimetres
 SCALE, EDGE = 5, 2.4                    # length of one power of ten, space around the points (powers of ten)
-FULL = .3                               # where the background reaches full colour: 0 corner, .5 diagonal
+TINT = .2                               # strength of the gradient inside each loop
 PNG_SCALE, PAD = 27.2, 2                # pixels per mm, edge around everything
 FONT_SIZE, SMALL, ICON = 2.8, 2.8, 5
-BOX, STROKE = (17, 7.4), .7             # size of a point, line thickness
+BOX, STROKE = (17, 8), .9             # size of a point, line thickness
 
 # the website's font, embedded so the .svg looks the same everywhere
 FONT = next((f for p in HERE.parents if (f := p / "orbitmines.com/orbitmines.com/public/fonts/JetBrainsMono-Regular.ttf").exists()), None)
@@ -100,12 +100,9 @@ def icon(name, x, y):
             f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>')
 
 out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}mm" height="{height}mm" viewBox="{left} {top} {WIDTH} {height}">
-<defs><style>{face} text{{font-family:'JetBrainsMono','JetBrains Mono',monospace}}</style>
-<linearGradient id="space" gradientUnits="userSpaceOnUse" x1="{lo}" y1="{-hi}" x2="{hi}" y2="{-lo}"><stop offset="{FULL}" stop-color="{SOFTWARE}"/>
-<stop offset=".5" stop-color="#fff"/><stop offset="{1 - FULL}" stop-color="{HARDWARE}"/></linearGradient></defs>
+<defs><style>{face} text{{font-family:'JetBrainsMono','JetBrains Mono',monospace}}</style></defs>
 <rect x="{left}" y="{top}" width="{WIDTH}" height="{height}" fill="{BACKGROUND}"/>
-<rect x="{lo}" y="{-hi}" width="{hi - lo}" height="{hi - lo}" rx="2" fill="url(#space)"/>
-<path d="M{lo} {-lo}L{hi} {-hi}" stroke="{DIM}" stroke-width=".3" stroke-dasharray="1.2 1.2"/>''']
+<path d="M{lo} {-hi}V{-lo}H{hi}" fill="none" stroke="#dce0e5" stroke-width=".4"/>''']
 power = lambda v: "10" + str(v).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")) + "×"
 for v in range(0, int(size) + 1, 10):
     out += [text(X(v), -lo + 4, power(v), DIM, SMALL),
@@ -113,18 +110,30 @@ for v in range(0, int(size) + 1, 10):
 out += [text(X(5), -lo + 4, "A in B", DIM, SMALL), text(X(15), -lo + 4, "slowdown", DIM, SMALL),
         text(0, 0, "B in A", DIM, SMALL, more=f'transform="translate({lo - 4} {Y(5)}) rotate(-90)"'),
         text(0, 0, "slowdown", DIM, SMALL, more=f'transform="translate({lo - 4} {Y(15)}) rotate(-90)"')]
-for x, y, word in ((.33, .7, "software"), (.7, .33, "hardware")):
-    out.append(f'<text x="{hi * x:.2f}" y="{-hi * y:.2f}" font-size="5.4" fill="#fff" text-anchor="middle">{word}</text>')
-
-for corners in loops:
-    out.append('<path d="M' + "L".join(f"{X(x)} {Y(y)}" for x, y in corners) + f'Z" fill="none" stroke="{AMBER}" stroke-width="1" stroke-linejoin="round"/>')
-    for (x1, y1), (x2, y2) in zip(corners, corners[1:] + corners[:1]):
-        d = math.hypot(x2 - x1, y2 - y1)
-        out.append(head((X(x1 + (x2 - x1) * .55), Y(y1 + (y2 - y1) * .55)), ((x2 - x1) / d, (y1 - y2) / d), 3, AMBER))
+MIDDLE = mix(HARDWARE, SOFTWARE, .5)     # on the diagonal: as much one as the other
+order = sorted(loops, key=lambda c: -c[2][0])
+def gradient(name, start, end, colors):
+    stops = "".join(f'<stop offset="{i / (len(colors) - 1)}" stop-color="{c}"/>' for i, c in enumerate(colors))
+    return (f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="{X(start[0])}" y1="{Y(start[1])}" '
+            f'x2="{X(end[0])}" y2="{Y(end[1])}">{stops}</linearGradient>')
+for k, corners in enumerate(order):     # between the squares, the biggest loop at the back
+    out += [gradient(f"fill{k}", corners[1], corners[3], [SOFTWARE, HARDWARE]),
+            '<path d="M' + "L".join(f"{X(x)} {Y(y)}" for x, y in corners) + f'Z" fill="{BACKGROUND}"/>',
+            '<path d="M' + "L".join(f"{X(x)} {Y(y)}" for x, y in corners) + f'Z" fill="url(#fill{k})" fill-opacity="{TINT * (1 + k * .6):.2f}"/>']
+out.append(f'<path d="M{lo} {-lo}L{hi} {-hi}" stroke="{DIM}" stroke-width=".3" stroke-dasharray="1.2 1.2"/>')
+for x, y, word, color in ((.33, .7, "software", SOFTWARE), (.7, .33, "hardware", HARDWARE)):
+    out.append(f'<text x="{hi * x:.2f}" y="{-hi * y:.2f}" font-size="5.4" fill="{color}" text-anchor="middle">{word}</text>')
+for k, corners in enumerate(order):     # and from square to square
+    shades = [MIDDLE, SOFTWARE, MIDDLE, HARDWARE, MIDDLE]
+    for i, (p, q) in enumerate(zip(corners, corners[1:] + corners[:1])):
+        d = math.hypot(q[0] - p[0], q[1] - p[1])
+        out += [gradient(f"side{k}{i}", p, q, shades[i:i + 2]),
+                f'<path d="M{X(p[0])} {Y(p[1])}L{X(q[0])} {Y(q[1])}" stroke="url(#side{k}{i})" stroke-width="1.1"/>',
+                head((X(p[0] + (q[0] - p[0]) * .55), Y(p[1] + (q[1] - p[1]) * .55)), ((q[0] - p[0]) / d, (p[1] - q[1]) / d), 3.2, mix(*shades[i:i + 2], .55))]
 out.append(f'<circle cx="0" cy="0" r="1.7" fill="{BACKGROUND}" stroke="{AMBER}" stroke-width="1"/>')
 for (a, b), (x, y) in points.items():
     x, y, (w, h) = X(x), Y(y), BOX
-    out += [f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{h / 2}" fill="{BACKGROUND}" stroke="{AMBER if a == b else INK}" stroke-width="{STROKE}"/>',
+    out += [f'<rect x="{x - w / 2}" y="{y - h / 2}" width="{w}" height="{h}" rx="{h / 2}" fill="{BACKGROUND}" stroke="{AMBER if a == b else SOFTWARE if y < -x else HARDWARE}" stroke-width="{STROKE}"/>',
             icon(a, x - w / 4 - .3, y), icon(b, x + w / 4 + .3, y), text(x, y, "in", DIM, 2.2)]
 
 # the names, once
