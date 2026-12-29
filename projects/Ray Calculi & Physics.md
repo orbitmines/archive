@@ -23,23 +23,8 @@ Tractor beam, specific magnetic pulsing/flipping?
 
 A perfect magnet would be maximally resistant to gravity in this setting 🤔
 
-
-Magnet, gravity produced on North side 
-Slight gravity on the sides, pulling in the gravity from North, making it go south. Strong sink south?
-Gravity in both directions meeting in the middle.
-
-So magnetic field is putting a different direction on something flying toward it, one way for positron, the other for electron.
-
-Orthogonal movement change based on positive/negative.
-
-Rotate between Negative/Positive constantly in some direction, allows you to move through any field.
-"Or always move through"
-"Neutral space with a direction"
-...
-
 Prediction: space contracts when two gravitational waves meet.
 
-SOme percentage chance the wave continues to mdoel the discrterte version where not everything meets headon.
 
 directional, or on a specific axis gravity becomes possibly.
 
