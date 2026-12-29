@@ -73,7 +73,7 @@ def smacof(X, W, steps):
         d = np.linalg.norm(X[:, None] - X[None], axis=2)
         B = -W * D / np.maximum(d, 1e-9); np.fill_diagonal(B, 0)
         np.fill_diagonal(B, -B.sum(1))
-        X = Vi @ B @ X
+        X = Vi @ (B @ X)
     return X
 W = 1 / np.maximum(D, 1) ** 2; np.fill_diagonal(W, 0)
 rng = np.random.default_rng(1)
